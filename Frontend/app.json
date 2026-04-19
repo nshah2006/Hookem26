@@ -8,7 +8,6 @@
     "userInterfaceStyle": "dark",
     "ios": { "supportsTablet": false },
     "android": { "adaptiveIcon": { "backgroundColor": "#09090B" } },
-    "plugins": ["expo-secure-store", "expo-notifications"],
-    "experiments": { "typedRoutes": false }
+    "plugins": ["expo-secure-store", "expo-notifications"]
   }
 }
