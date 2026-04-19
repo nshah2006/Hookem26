@@ -4,28 +4,33 @@ import {
   applyActivation,
   buildHemi,
   randomBlobActivation,
-  resetToBg,
   type FsAverageJson,
   type HemiMesh,
 } from "./brain";
 import { liveMarkets, renderMarkets } from "./markets";
-
-const statusEl = document.getElementById("status")!;
-const setStatus = (s: string) => (statusEl.textContent = s);
+import { liveActivity, renderActivity } from "./activity";
+import { marketHistories, renderCharts } from "./charts";
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111114);
 
 const appEl = document.getElementById("app")!;
-const canvasSize = () => ({ w: appEl.clientWidth, h: appEl.clientHeight });
-const { w: initW, h: initH } = canvasSize();
 
-const camera = new THREE.PerspectiveCamera(35, initW / initH, 0.1, 2000);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 2000);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(devicePixelRatio);
-renderer.setSize(initW, initH);
 appEl.appendChild(renderer.domElement);
+
+const resize = () => {
+  const w = appEl.clientWidth || 1;
+  const h = appEl.clientHeight || 1;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+};
+new ResizeObserver(resize).observe(appEl);
+resize();
 
 // RAS convention: +X right, +Y anterior (front), +Z superior (up).
 // Put "up" on Z so auto-rotate orbits around the vertical brain axis.
@@ -47,20 +52,14 @@ const fill = new THREE.DirectionalLight(0x99bbff, 0.35);
 fill.position.set(-1, -0.5, -1);
 scene.add(fill);
 
-addEventListener("resize", () => {
-  const { w, h } = canvasSize();
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
-});
-
 renderMarkets(document.getElementById("market-list")!, liveMarkets);
+renderActivity(document.getElementById("activity-list")!, liveActivity);
+renderCharts(document.getElementById("chart-list")!, marketHistories);
 
 async function main() {
-  setStatus("fetching fsaverage5.json…");
   const res = await fetch("/fsaverage5.json");
   if (!res.ok) {
-    setStatus("failed to load mesh json");
+    console.error("failed to load mesh json");
     return;
   }
   const data = (await res.json()) as FsAverageJson;
@@ -85,21 +84,13 @@ async function main() {
   scene.add(group);
 
   const hemis: HemiMesh[] = [leftMesh, rightMesh];
+  for (const m of hemis) applyActivation(m, randomBlobActivation(m));
 
-  function randomize() {
-    for (const m of hemis) applyActivation(m, randomBlobActivation(m));
-  }
-
-  document.getElementById("randomize")!.addEventListener("click", randomize);
-  document.getElementById("clear")!.addEventListener("click", () => {
-    for (const m of hemis) resetToBg(m);
-  });
-  document.getElementById("toggleRotate")!.addEventListener("click", () => {
+  const toggleBtn = document.getElementById("toggleRotate") as HTMLButtonElement;
+  toggleBtn.addEventListener("click", () => {
     controls.autoRotate = !controls.autoRotate;
+    toggleBtn.textContent = controls.autoRotate ? "pause rotate" : "resume rotate";
   });
-
-  setStatus(`fsaverage5 loaded — ${data.left.n_verts + data.right.n_verts} verts`);
-  randomize();
 }
 
 function animate() {
@@ -111,5 +102,4 @@ animate();
 
 main().catch((e: unknown) => {
   console.error(e);
-  setStatus("error: " + (e instanceof Error ? e.message : String(e)));
 });
