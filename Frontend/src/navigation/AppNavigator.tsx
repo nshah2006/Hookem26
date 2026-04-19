@@ -16,7 +16,18 @@ const Root = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-const themed = { ...DarkTheme, colors: { ...DarkTheme.colors, background: '#09090B', card: '#141419', border: '#27272A' } };
+const themed = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: '#161825',
+    card: '#1C2235',
+    border: '#2A324D',
+    text: '#F2F5FF',
+    primary: '#3056E8',
+    notification: '#F4CF59'
+  }
+};
 
 type TabName = 'Home' | 'Explore' | 'Portfolio' | 'Leaderboard' | 'Profile';
 
@@ -44,7 +55,22 @@ const ProfileStack = makeTabStack('Profile', ProfileScreen, [['EditProfile', Edi
 
 const MainTabs = () => (
   <>
-    <Tab.Navigator screenOptions={({ route }) => ({ headerShown: false, tabBarStyle: { backgroundColor: '#09090B', borderTopColor: '#27272A', height: 64 }, tabBarActiveTintColor: '#22D3EE', tabBarInactiveTintColor: '#71717A', tabBarIcon: ({ color, focused }) => <Ionicons name={icon(route.name)} size={focused ? 22 : 20} color={color} /> })} screenListeners={{ tabPress: () => Haptics.selectionAsync() }}>
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: '#161825',
+          borderTopColor: '#2A324D',
+          height: 66,
+          paddingTop: 6
+        },
+        tabBarActiveTintColor: '#3056E8',
+        tabBarInactiveTintColor: '#8892B0',
+        tabBarLabelStyle: { fontFamily: 'DMSans_500Medium', fontSize: 11 },
+        tabBarIcon: ({ color, focused }) => <Ionicons name={icon(route.name)} size={focused ? 22 : 20} color={color} />
+      })}
+      screenListeners={{ tabPress: () => Haptics.selectionAsync() }}
+    >
       <Tab.Screen name="Home" component={HomeStack} />
       <Tab.Screen name="Explore" component={ExploreStack} />
       <Tab.Screen name="Portfolio" component={PortfolioStack} />
