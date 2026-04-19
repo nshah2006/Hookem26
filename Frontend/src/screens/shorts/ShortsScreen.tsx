@@ -8,8 +8,12 @@ import {
   ScrollView, Text, View, ViewToken,
 } from 'react-native';
 import { fetchShorts, formatCount, YTShort, YT_CATEGORIES } from '@/services/api/youtube';
+import { buildShortsQuery, TRIBES } from '@/services/tribes';
+import { useAppStore } from '@/store/useAppStore';
 import { ShortsPlayer } from './ShortsPlayer';
 import { t } from '@/theme/tokens';
+
+const FOR_YOU_ID = 'foryou';
 
 const { height: SCREEN_H, width: SCREEN_W } = Dimensions.get('window');
 const TAB_H = 72;
@@ -67,39 +71,51 @@ const ShortCard = ({ short, active }: { short: YTShort; active: boolean }) => {
   );
 };
 
-const CategoryBar = ({ current, onChange }: { current: string; onChange: (id: string) => void }) => (
-  <ScrollView
-    horizontal
-    showsHorizontalScrollIndicator={false}
-    contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}
-    style={{ flexGrow: 0 }}
-  >
-    {YT_CATEGORIES.map((c) => {
-      const active = c.id === current;
-      return (
-        <Pressable
-          key={c.id}
-          onPress={() => { onChange(c.id); Haptics.selectionAsync(); }}
-          style={{
-            paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999,
-            backgroundColor: active ? '#fff' : 'rgba(255,255,255,0.12)',
-            borderWidth: 1, borderColor: active ? '#fff' : 'rgba(255,255,255,0.18)',
-          }}
-        >
-          <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 12, color: active ? '#000' : '#fff', letterSpacing: 0.3 }}>{c.title}</Text>
-        </Pressable>
-      );
-    })}
-  </ScrollView>
-);
+const CategoryBar = ({ current, onChange, hasTribe }: { current: string; onChange: (id: string) => void; hasTribe: boolean }) => {
+  const entries: { id: string; title: string }[] = hasTribe
+    ? [{ id: FOR_YOU_ID, title: 'For You' }, ...YT_CATEGORIES]
+    : YT_CATEGORIES;
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}
+      style={{ flexGrow: 0 }}
+    >
+      {entries.map((c) => {
+        const active = c.id === current;
+        const isFy = c.id === FOR_YOU_ID;
+        return (
+          <Pressable
+            key={c.id}
+            onPress={() => { onChange(c.id); Haptics.selectionAsync(); }}
+            style={{
+              paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999,
+              backgroundColor: active ? (isFy ? t.colors.accent2 : '#fff') : 'rgba(255,255,255,0.12)',
+              borderWidth: 1, borderColor: active ? (isFy ? t.colors.accent2 : '#fff') : 'rgba(255,255,255,0.18)',
+            }}
+          >
+            <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 12, color: active ? '#000' : '#fff', letterSpacing: 0.3 }}>{c.title}</Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+};
 
 export const ShortsScreen = ({ navigation }: any) => {
-  const [categoryId, setCategoryId] = useState('10');
+  const tribe = useAppStore((s) => s.tribe);
+  const tribeProfile = tribe ? TRIBES[tribe] : undefined;
+  const [categoryId, setCategoryId] = useState<string>(tribeProfile ? FOR_YOU_ID : '10');
   const [activeIdx, setActiveIdx] = useState(0);
 
+  const isForYou = categoryId === FOR_YOU_ID && !!tribeProfile;
+  const effectiveCategoryId = isForYou ? tribeProfile!.ytCategoryId : categoryId;
+  const tribeQuery = useMemo(() => (isForYou ? buildShortsQuery(tribeProfile!.keywords) : undefined), [isForYou, tribeProfile]);
+
   const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: ['shorts', categoryId],
-    queryFn: ({ pageParam }) => fetchShorts(categoryId, { pageToken: pageParam as string | undefined }),
+    queryKey: ['shorts', categoryId, tribeQuery],
+    queryFn: ({ pageParam }) => fetchShorts(effectiveCategoryId, { pageToken: pageParam as string | undefined, query: tribeQuery }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextPageToken,
     staleTime: 5 * 60 * 1000,
@@ -165,7 +181,7 @@ export const ShortsScreen = ({ navigation }: any) => {
           <Text style={{ fontFamily: 'DMSans_900Black', fontSize: 16, color: '#fff', letterSpacing: 0.5 }}>SHORTS</Text>
           <View style={{ width: 36 }} />
         </View>
-        <CategoryBar current={categoryId} onChange={(id) => { setCategoryId(id); setActiveIdx(0); }} />
+        <CategoryBar current={categoryId} hasTribe={!!tribeProfile} onChange={(id) => { setCategoryId(id); setActiveIdx(0); }} />
       </View>
     </View>
   );

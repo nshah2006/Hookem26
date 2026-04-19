@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/primitives';
 import { api } from '@/services/api/mockApi';
 import { fetchShorts, YTShort } from '@/services/api/youtube';
+import { synthesizeMarketTitle } from '@/services/marketGen';
 import { ShortsPlayer } from '@/screens/shorts/ShortsPlayer';
 import { useAppStore } from '@/store/useAppStore';
 import { Market, MarketCategory } from '@/types/models';
@@ -72,13 +73,15 @@ const ReelActionButton = ({ icon, label, color = '#fff' }: { icon: keyof typeof 
   </View>
 );
 
-const ReelCard = ({ market, onBet, onPress, active, short }: {
+const ReelCard = ({ market, onBet, onPress, active, short, seed }: {
   market: Market;
   onBet: (side: 'YES' | 'NO') => void;
   onPress: () => void;
   active: boolean;
   short?: YTShort;
+  seed: number;
 }) => {
+  const displayTitle = short ? synthesizeMarketTitle(short, seed) : market.title;
   const category = (market.category ?? 'FINTOK').toUpperCase().replace(/\s/g, '');
   const gradColors = TRIBE_COLORS[category] ?? TRIBE_COLORS.FINTOK;
   const accentColor = TRIBE_ACCENT[category] ?? t.colors.accent;
@@ -168,7 +171,7 @@ const ReelCard = ({ market, onBet, onPress, active, short }: {
           </View>
 
           <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 20, color: '#F0F2FF', fontStyle: 'italic', lineHeight: 26, marginBottom: 10 }} numberOfLines={3}>
-            {market.title}
+            {displayTitle}
           </Text>
 
           <TribeScores att={0.82} aro={0.64} ret={0.43} />
@@ -343,6 +346,7 @@ export const HomeFeedScreen = ({ navigation }: any) => {
           <ReelCard
             market={item}
             short={shortFor(item, index)}
+            seed={index}
             active={activeIdx === index}
             onPress={() => navigation.navigate('MarketDetail', { marketId: item.id })}
             onBet={() => { Haptics.selectionAsync(); openQuickBet(item.id); }}

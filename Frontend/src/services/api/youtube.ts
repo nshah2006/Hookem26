@@ -53,10 +53,10 @@ const decode = (s: string) =>
 
 export async function fetchShorts(
   categoryId: string,
-  opts: { pageToken?: string; maxResults?: number; regionCode?: string } = {},
+  opts: { pageToken?: string; maxResults?: number; regionCode?: string; query?: string } = {},
 ): Promise<{ items: YTShort[]; nextPageToken?: string }> {
   assertKey();
-  const { pageToken, maxResults = 20, regionCode = 'US' } = opts;
+  const { pageToken, maxResults = 20, regionCode = 'US', query } = opts;
 
   const searchUrl = new URL(`${BASE}/search`);
   searchUrl.searchParams.set('key', API_KEY!);
@@ -68,7 +68,7 @@ export async function fetchShorts(
   searchUrl.searchParams.set('regionCode', regionCode);
   searchUrl.searchParams.set('maxResults', String(maxResults));
   searchUrl.searchParams.set('videoCategoryId', categoryId);
-  searchUrl.searchParams.set('q', '#shorts');
+  searchUrl.searchParams.set('q', query?.trim() || '#shorts');
   if (pageToken) searchUrl.searchParams.set('pageToken', pageToken);
 
   const searchRes = await fetch(searchUrl.toString());

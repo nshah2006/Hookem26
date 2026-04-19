@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useAppStore } from '@/store/useAppStore';
+import { deriveTribe, TRIBES } from '@/services/tribes';
 import { MarketCategory } from '@/types/models';
 import { AppContainer, BgScreen, BetButton, GradientButton, Logo, MonoLabel, ScreenHeader, SectionHeader, YellowAccentBar } from '@/components/ui/primitives';
 import { t } from '@/theme/tokens';
@@ -163,11 +164,14 @@ export const AuthScreen = ({ navigation }: any) => {
 const TRIBE_CARDS = [
   { tribe: 'FINTOK', color: t.colors.tribeFinTok, question: 'pump-and-dump\nor legit alpha?' },
   { tribe: 'BEAUTYTOK', color: '#FF69B4', question: 'will this\ngo viral?' },
-  { tribe: 'SPORTSTOK', color: t.colors.sports, question: "mike's trick shot:\n5M views in 48h?" },
-  { tribe: 'CHAOS', color: t.colors.tribeChaos, question: 'AI girlfriend reel:\nattention or cringe?' },
+  { tribe: 'SPORTSTOK', color: '#22C55E', question: "mike's trick shot:\n5M views in 48h?" },
+  { tribe: 'COMEDY', color: '#FFD166', question: 'this skit:\nhit or cringe?' },
+  { tribe: 'AI', color: '#9B5DE5', question: 'AI generated reel:\nfuture or slop?' },
+  { tribe: 'CHAOS', color: t.colors.tribeChaos, question: 'internet beef reel:\nwho wins?' },
 ];
 
 export const OnboardingCarouselScreen = ({ navigation }: any) => {
+  const setTribe = useAppStore((s) => s.setTribe);
   const [step, setStep] = useState(0);
   const [bets, setBets] = useState<('YES' | 'NO')[]>([]);
   const card = TRIBE_CARDS[step];
@@ -179,6 +183,7 @@ export const OnboardingCarouselScreen = ({ navigation }: any) => {
     if (step < TRIBE_CARDS.length - 1) {
       setStep(step + 1);
     } else {
+      setTribe(deriveTribe(next));
       navigation.navigate('InterestSelection');
     }
   };
@@ -288,17 +293,28 @@ export const NotificationsOptInScreen = ({ navigation }: any) => {
   );
 };
 
+const TRIBE_COLORS: Record<string, string> = {
+  FINTOK: t.colors.tribeFinTok,
+  BEAUTYTOK: '#FF69B4',
+  SPORTSTOK: '#22C55E',
+  COMEDY: '#FFD166',
+  AI: '#9B5DE5',
+  CHAOS: t.colors.tribeChaos,
+};
+
 export const WalletSetupSuccessScreen = () => {
-  const { setAuthed, finishOnboarding } = useAppStore();
+  const { setAuthed, finishOnboarding, tribe } = useAppStore();
+  const profile = TRIBES[tribe ?? 'FINTOK'];
+  const color = TRIBE_COLORS[profile.id] ?? t.colors.tribeFinTok;
   return (
     <BgScreen>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24 }}>
         <Animated.View entering={FadeInDown.duration(500)}>
           <View style={{ alignItems: 'center', gap: 6 }}>
             <Text style={{ fontFamily: 'DMSans_900Black', fontSize: 22, color: t.colors.muted, letterSpacing: 2 }}>YOU ARE</Text>
-            <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 52, color: t.colors.tribeFinTok, fontStyle: 'italic', letterSpacing: -1 }}>FinTok</Text>
+            <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 52, color, fontStyle: 'italic', letterSpacing: -1 }}>{profile.label}</Text>
             <Text style={{ fontFamily: 'DMSans_400Regular', fontSize: 14, color: t.colors.textDim, textAlign: 'center', lineHeight: 20, maxWidth: 260 }}>
-              You bet on attention economy, disagreements on hype, and long-tail follower gains.
+              {profile.blurb}
             </Text>
           </View>
         </Animated.View>
