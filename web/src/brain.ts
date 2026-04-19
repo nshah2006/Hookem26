@@ -32,7 +32,7 @@ export function buildHemi(hemiData: HemiData): HemiMesh {
   geom.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.85,
+    roughness: 1.0,
     metalness: 0,
     flatShading: false,
   });
@@ -44,7 +44,8 @@ export function buildHemi(hemiData: HemiData): HemiMesh {
 export function applyActivation(
   mesh: HemiMesh,
   activation: Float32Array,
-  threshold = 0.15,
+  threshold = 0.35,
+  ramp = 0.05,
 ) {
   const colorAttr = mesh.geometry.getAttribute("color") as THREE.BufferAttribute;
   const colorArr = colorAttr.array as Float32Array;
@@ -58,9 +59,18 @@ export function applyActivation(
   const range = amax - amin + 1e-8;
   for (let i = 0; i < activation.length; i++) {
     const t = (activation[i] - amin) / range;
-    const [r, g, b] = hotRGB(t);
-    const a = t < threshold ? 0 : t;
+    // Sharp threshold like nilearn plot_surf_stat_map: bg below, remap [threshold,1]→[0,1] of hot above.
     const bg = i * 3;
+    if (t < threshold) {
+      colorArr[bg] = sulcBg[bg];
+      colorArr[bg + 1] = sulcBg[bg + 1];
+      colorArr[bg + 2] = sulcBg[bg + 2];
+      continue;
+    }
+    const tRemap = (t - threshold) / (1 - threshold);
+    const [r, g, b] = hotRGB(tRemap);
+    // Small ramp near threshold for antialiasing edge.
+    const a = Math.min(1, (t - threshold) / ramp);
     colorArr[bg] = r * a + sulcBg[bg] * (1 - a);
     colorArr[bg + 1] = g * a + sulcBg[bg + 1] * (1 - a);
     colorArr[bg + 2] = b * a + sulcBg[bg + 2] * (1 - a);
