@@ -9,8 +9,8 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Earlybird — Prediction Markets',
-  description: 'Trade predictions on viral moments, creators, and culture.',
+  title: 'Earlybird - Reel Prediction Markets',
+  description: 'Trade on reel virality, tribe momentum, and creator market signals.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
