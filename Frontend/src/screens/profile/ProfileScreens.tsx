@@ -1,12 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { badges, me, positions } from '@/services/mocks/data';
-import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { PositionCard } from '@/components/market/cards';
 import { AppContainer, GradientButton, MonoLabel, ScreenHeader, YellowAccentBar } from '@/components/ui/primitives';
+import { useAppStore } from '@/store/useAppStore';
+import {
+  clearWalletAddress,
+  generateSolanaAddress,
+  isValidSolanaAddress,
+  loadWalletAddress,
+  saveWalletAddress,
+  shortAddress,
+} from '@/services/wallet';
 import { t } from '@/theme/tokens';
-
-const WALLET_ADDRESS = 'BxKp7Yz...x9Fw2m3';
 
 const TX_HISTORY = [
   { id: '1', label: 'Bet YES on "Will this reel hit 10M?"', amount: -50, type: 'bet' },
@@ -15,7 +23,123 @@ const TX_HISTORY = [
   { id: '4', label: 'Bet NO on "BeautyTok bubble pop?"', amount: -30, type: 'bet' },
 ];
 
-export const ProfileScreen = ({ navigation }: any) => (
+const ConnectWalletModal = ({
+  visible,
+  onClose,
+  onConnected,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onConnected: (addr: string) => void;
+}) => {
+  const [mode, setMode] = useState<'menu' | 'paste'>('menu');
+  const [pasted, setPasted] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const reset = () => { setMode('menu'); setPasted(''); setError(null); };
+  const close = () => { reset(); onClose(); };
+
+  const handleGenerate = async () => {
+    const addr = generateSolanaAddress();
+    await saveWalletAddress(addr);
+    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    onConnected(addr);
+    close();
+  };
+
+  const handlePaste = async () => {
+    const trimmed = pasted.trim();
+    if (!isValidSolanaAddress(trimmed)) {
+      setError('Not a valid Solana address.');
+      return;
+    }
+    await saveWalletAddress(trimmed);
+    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    onConnected(trimmed);
+    close();
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
+      <Pressable onPress={close} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }}>
+        <Pressable onPress={(e) => e.stopPropagation()} style={{ borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: t.colors.card, borderWidth: 1, borderColor: t.colors.borderLight, padding: 22, paddingBottom: 36 }}>
+          <View style={{ alignSelf: 'center', height: 4, width: 44, borderRadius: 2, backgroundColor: t.colors.border, marginBottom: 16 }} />
+          <Text style={{ fontFamily: 'DMSans_900Black', fontSize: 22, color: t.colors.text, fontStyle: 'italic', marginBottom: 6 }}>
+            {mode === 'menu' ? 'connect wallet' : 'paste address'}
+          </Text>
+          <Text style={{ fontFamily: 'DMSans_400Regular', fontSize: 13, color: t.colors.muted, marginBottom: 18 }}>
+            {mode === 'menu' ? 'Link a Solana wallet to receive $STAKE payouts.' : 'Enter your Solana public key.'}
+          </Text>
+
+          {mode === 'menu' ? (
+            <View style={{ gap: 10 }}>
+              <Pressable onPress={handleGenerate} style={{ borderRadius: 14, borderWidth: 1, borderColor: t.colors.accent2, backgroundColor: `${t.colors.accent2}15`, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Ionicons name="flash" size={22} color={t.colors.accent2} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: t.colors.text }}>Generate new wallet</Text>
+                  <Text style={{ fontFamily: 'DMSans_400Regular', fontSize: 12, color: t.colors.muted, marginTop: 2 }}>Create a fresh Solana address for this app.</Text>
+                </View>
+              </Pressable>
+              <Pressable onPress={() => setMode('paste')} style={{ borderRadius: 14, borderWidth: 1, borderColor: t.colors.borderLight, backgroundColor: t.colors.background, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Ionicons name="link" size={22} color={t.colors.mutedLight} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: t.colors.text }}>Paste existing address</Text>
+                  <Text style={{ fontFamily: 'DMSans_400Regular', fontSize: 12, color: t.colors.muted, marginTop: 2 }}>Bring your Phantom, Backpack, or Solflare address.</Text>
+                </View>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={{ gap: 10 }}>
+              <TextInput
+                value={pasted}
+                onChangeText={(v) => { setPasted(v); setError(null); }}
+                placeholder="Paste Solana address"
+                placeholderTextColor={t.colors.muted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={{ borderRadius: 12, borderWidth: 1, borderColor: error ? t.colors.danger : t.colors.borderLight, backgroundColor: t.colors.background, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'DMSans_500Medium', fontSize: 14, color: t.colors.text }}
+              />
+              {error && <Text style={{ fontFamily: 'DMSans_500Medium', fontSize: 12, color: t.colors.danger }}>{error}</Text>}
+              <GradientButton label="Link address" onPress={handlePaste} tone="accent" />
+              <Pressable onPress={() => setMode('menu')} style={{ alignSelf: 'center', paddingVertical: 6 }}>
+                <Text style={{ fontFamily: 'DMSans_500Medium', fontSize: 13, color: t.colors.muted }}>← Back</Text>
+              </Pressable>
+            </View>
+          )}
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+};
+
+export const ProfileScreen = ({ navigation }: any) => {
+  const walletAddress = useAppStore((s) => s.walletAddress);
+  const setWalletAddress = useAppStore((s) => s.setWalletAddress);
+  const [connectOpen, setConnectOpen] = useState(false);
+
+  useEffect(() => {
+    loadWalletAddress().then((addr) => {
+      if (addr) setWalletAddress(addr);
+    });
+  }, [setWalletAddress]);
+
+  const handleCopy = async () => {
+    if (!walletAddress) return;
+    await Haptics.selectionAsync();
+    Alert.alert('Address', walletAddress);
+  };
+
+  const handleDisconnect = () => {
+    Alert.alert('Disconnect wallet?', 'You can reconnect anytime.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Disconnect', style: 'destructive', onPress: async () => {
+        await clearWalletAddress();
+        setWalletAddress(undefined);
+      }},
+    ]);
+  };
+
+  return (
   <AppContainer>
     <View style={{ marginTop: 52, marginBottom: 16 }}>
       <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 26, color: t.colors.text, fontStyle: 'italic', letterSpacing: -0.5 }}>wallet</Text>
@@ -41,21 +165,41 @@ export const ProfileScreen = ({ navigation }: any) => (
         </View>
       </View>
 
-      {/* Wallet address */}
-      <View style={{ borderRadius: 14, borderWidth: 1, borderColor: t.colors.borderLight, backgroundColor: t.colors.card, padding: 14, marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View>
-          <MonoLabel color={t.colors.muted}>SOLANA ADDRESS</MonoLabel>
-          <Text style={{ fontFamily: 'DMSans_600SemiBold', fontSize: 14, color: t.colors.text, marginTop: 3 }}>{WALLET_ADDRESS}</Text>
+      {/* Wallet address / connect */}
+      {walletAddress ? (
+        <View style={{ borderRadius: 14, borderWidth: 1, borderColor: t.colors.borderLight, backgroundColor: t.colors.card, padding: 14, marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flex: 1, marginRight: 10 }}>
+            <MonoLabel color={t.colors.muted}>SOLANA ADDRESS</MonoLabel>
+            <Text style={{ fontFamily: 'DMSans_600SemiBold', fontSize: 14, color: t.colors.text, marginTop: 3 }}>{shortAddress(walletAddress)}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Pressable onPress={handleCopy} style={{ padding: 8, borderRadius: 8, borderWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.background }}>
+              <Ionicons name="copy-outline" size={16} color={t.colors.mutedLight} />
+            </Pressable>
+            <Pressable onPress={handleDisconnect} style={{ padding: 8, borderRadius: 8, borderWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.background }}>
+              <Ionicons name="log-out-outline" size={16} color={t.colors.mutedLight} />
+            </Pressable>
+          </View>
         </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Pressable style={{ padding: 8, borderRadius: 8, borderWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.background }}>
-            <Ionicons name="copy-outline" size={16} color={t.colors.mutedLight} />
-          </Pressable>
-          <Pressable style={{ padding: 8, borderRadius: 8, borderWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.background }}>
-            <Ionicons name="open-outline" size={16} color={t.colors.mutedLight} />
-          </Pressable>
-        </View>
-      </View>
+      ) : (
+        <Pressable
+          onPress={() => setConnectOpen(true)}
+          style={{ borderRadius: 14, borderWidth: 1.5, borderColor: t.colors.accent2, backgroundColor: `${t.colors.accent2}12`, padding: 16, marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+        >
+          <Ionicons name="wallet-outline" size={22} color={t.colors.accent2} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: t.colors.text }}>Connect Solana wallet</Text>
+            <Text style={{ fontFamily: 'DMSans_400Regular', fontSize: 12, color: t.colors.muted, marginTop: 2 }}>Generate or paste an address to receive payouts.</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={t.colors.mutedLight} />
+        </Pressable>
+      )}
+
+      <ConnectWalletModal
+        visible={connectOpen}
+        onClose={() => setConnectOpen(false)}
+        onConnected={setWalletAddress}
+      />
 
       {/* On-chain activity */}
       <View style={{ marginBottom: 4 }}>
@@ -121,7 +265,8 @@ export const ProfileScreen = ({ navigation }: any) => (
 
     </ScrollView>
   </AppContainer>
-);
+  );
+};
 
 export const EditProfileScreen = ({ navigation }: any) => {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);

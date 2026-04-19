@@ -161,10 +161,10 @@ export const AuthScreen = ({ navigation }: any) => {
 };
 
 const TRIBE_CARDS = [
-  { tribe: 'FINTOK', color: t.colors.tribeFinTok, question: 'pump-and-dump\nor legit alpha?', category: 'Finance Reel' },
-  { tribe: 'BEAUTYTOK', color: '#FF69B4', question: 'will this\ngo viral?', category: 'Beauty Reel' },
-  { tribe: 'SPORTSTOK', color: t.colors.sports, question: "mike's trick shot:\n5M views in 48h?", category: 'Sports Reel' },
-  { tribe: 'CHAOS', color: t.colors.tribeChaos, question: 'AI girlfriend reel:\nattention or cringe?', category: 'Chaos Reel' },
+  { tribe: 'FINTOK', color: t.colors.tribeFinTok, question: 'pump-and-dump\nor legit alpha?' },
+  { tribe: 'BEAUTYTOK', color: '#FF69B4', question: 'will this\ngo viral?' },
+  { tribe: 'SPORTSTOK', color: t.colors.sports, question: "mike's trick shot:\n5M views in 48h?" },
+  { tribe: 'CHAOS', color: t.colors.tribeChaos, question: 'AI girlfriend reel:\nattention or cringe?' },
 ];
 
 export const OnboardingCarouselScreen = ({ navigation }: any) => {
@@ -197,19 +197,12 @@ export const OnboardingCarouselScreen = ({ navigation }: any) => {
         ))}
       </View>
 
-      <Animated.View entering={FadeInDown.duration(300)} key={step}>
-        {/* Tribe badge */}
-        <View style={{ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: `${card.color}20`, borderWidth: 1, borderColor: `${card.color}40`, alignSelf: 'flex-start', marginBottom: 12 }}>
+      <Animated.View entering={FadeInDown.duration(300)} key={step} style={{ flex: 1, justifyContent: 'center' }}>
+        <View style={{ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: `${card.color}20`, borderWidth: 1, borderColor: `${card.color}40`, alignSelf: 'flex-start', marginBottom: 16 }}>
           <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 10, letterSpacing: 1.5, color: card.color }}>{card.tribe}</Text>
         </View>
 
-        {/* Reel preview placeholder */}
-        <View style={{ borderRadius: 20, backgroundColor: t.colors.cardAlt, borderWidth: 1, borderColor: t.colors.borderLight, height: 200, marginBottom: 20, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontFamily: 'DMSans_400Regular', fontSize: 12, color: t.colors.muted }}>{card.category}</Text>
-        </View>
-
-        {/* Question */}
-        <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 28, color: t.colors.text, fontStyle: 'italic', lineHeight: 34, marginBottom: 28 }}>
+        <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 34, color: t.colors.text, fontStyle: 'italic', lineHeight: 40, marginBottom: 40 }}>
           {card.question}
         </Text>
 

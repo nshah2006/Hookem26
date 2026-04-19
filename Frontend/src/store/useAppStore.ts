@@ -8,6 +8,7 @@ type State = {
   quickBetMarketId?: string;
   selectedFilter: string;
   notificationsEnabled: boolean;
+  walletAddress?: string;
   setAuthed: (v: boolean) => void;
   finishOnboarding: () => void;
   toggleInterest: (c: MarketCategory) => void;
@@ -15,6 +16,7 @@ type State = {
   closeQuickBet: () => void;
   setFilter: (filter: string) => void;
   setNotificationsEnabled: (v: boolean) => void;
+  setWalletAddress: (addr?: string) => void;
 };
 
 export const useAppStore = create<State>((set) => ({
@@ -23,11 +25,13 @@ export const useAppStore = create<State>((set) => ({
   interests: [],
   selectedFilter: 'Trending',
   notificationsEnabled: false,
+  walletAddress: undefined,
   setAuthed: (authed) => set({ authed }),
   finishOnboarding: () => set({ onboarded: true }),
   toggleInterest: (c) => set((s) => ({ interests: s.interests.includes(c) ? s.interests.filter((x) => x !== c) : [...s.interests, c] })),
   openQuickBet: (id) => set({ quickBetMarketId: id }),
   closeQuickBet: () => set({ quickBetMarketId: undefined }),
   setFilter: (selectedFilter) => set({ selectedFilter }),
-  setNotificationsEnabled: (notificationsEnabled) => set({ notificationsEnabled })
+  setNotificationsEnabled: (notificationsEnabled) => set({ notificationsEnabled }),
+  setWalletAddress: (walletAddress) => set({ walletAddress })
 }));
