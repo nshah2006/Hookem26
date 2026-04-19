@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Earlybird — live</title>
+    <style>
+      :root {
+        --bg: #0b0b0f;
+        --panel: #14141b;
+        --panel-2: #1c1c27;
+        --border: #262634;
+        --border-2: #30304a;
+        --text: #e7e7ee;
+        --muted: #8a8aa3;
+        --accent: #8ef;
+        --brand: #a78bfa;
+        --yes: #22c55e;
+        --no: #ef4444;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, sans-serif;
+        overflow: hidden;
+      }
+
+      /* ---- layout ---- */
+      #shell {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        grid-template-rows: 56px 1fr;
+      }
+      #nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      #nav .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+      }
+      #nav .brand .logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--brand), #06b6d4);
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+      }
+      #nav .links {
+        display: flex;
+        gap: 4px;
+      }
+      #nav .links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 8px;
+      }
+      #nav .links a.active,
+      #nav .links a:hover {
+        color: var(--text);
+        background: var(--panel-2);
+      }
+      #nav .right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #nav .balance {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #nav .balance b {
+        color: var(--text);
+        font-weight: 700;
+      }
+      #nav .profile {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px 4px 4px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      #nav .profile:hover {
+        background: var(--panel-2);
+      }
+      #nav .profile .avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--panel-2);
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+      }
+      #nav .profile .handle {
+        font-size: 12px;
+      }
+
+      #body {
+        display: grid;
+        grid-template-columns: 420px 1fr;
+        min-height: 0;
+      }
+
+      /* ---- sidebar ---- */
+      #sidebar {
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        display: grid;
+        grid-template-rows: auto 1fr auto minmax(140px, 35%);
+        min-height: 0;
+      }
+      #sidebar header {
+        padding: 14px 16px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .section-title {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .section-subtitle {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 3px;
+      }
+      .live-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ef4444;
+        margin-right: 6px;
+        animation: pulse 1.4s infinite;
+        vertical-align: 1px;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+      }
+
+      #market-list {
+        overflow-y: auto;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+      }
+      .market-card {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .market-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .market-head .thumb { font-size: 16px; }
+      .market-head .meta { display: flex; flex-direction: column; font-size: 10px; line-height: 1.3; }
+      .market-head .cat { color: var(--muted); }
+      .market-head .status { font-weight: 600; }
+      .title {
+        font-size: 13px;
+        line-height: 1.35;
+        margin-bottom: 8px;
+      }
+      .odds {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      .odd {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 7px;
+        font-weight: 600;
+      }
+      .odd.yes { background: rgba(34, 197, 94, 0.12); color: var(--yes); }
+      .odd.no  { background: rgba(239, 68, 68, 0.12); color: var(--no); }
+      .odd .side { font-size: 10px; opacity: 0.9; }
+      .odd .pct { font-size: 13px; }
+      .bar {
+        height: 3px;
+        background: rgba(239, 68, 68, 0.35);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        background: var(--yes);
+      }
+      .foot {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .sub-header {
+        padding: 10px 16px 8px;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.2);
+      }
+      #activity-list {
+        overflow-y: auto;
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 0;
+      }
+      .activity-row {
+        display: grid;
+        grid-template-columns: 28px 1fr auto;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 8px;
+        border-radius: 8px;
+      }
+      .activity-row:hover { background: var(--panel-2); }
+      .activity-row .avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--panel-2);
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+      }
+      .activity-row .body { min-width: 0; }
+      .activity-row .line {
+        font-size: 12px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .activity-row .user { font-weight: 600; }
+      .activity-row .verb { color: var(--muted); }
+      .activity-row .side {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      .activity-row .side.yes { background: rgba(34, 197, 94, 0.18); color: var(--yes); }
+      .activity-row .side.no { background: rgba(239, 68, 68, 0.18); color: var(--no); }
+      .activity-row .amount { color: var(--text); font-weight: 600; font-size: 12px; }
+      .activity-row .market {
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .activity-row .ago {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      /* ---- right stage ---- */
+      #right {
+        display: grid;
+        grid-template-rows: 1fr 280px;
+        min-height: 0;
+      }
+      #stage {
+        position: relative;
+        min-height: 0;
+        background: radial-gradient(circle at 60% 40%, #15151f 0%, #0b0b0f 70%);
+        border-bottom: 1px solid var(--border);
+      }
+      #app {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      #app canvas { display: block; width: 100%; height: 100%; }
+      button {
+        background: #223;
+        color: #eef;
+        border: 1px solid #345;
+        border-radius: 6px;
+        padding: 4px 10px;
+        cursor: pointer;
+        font: inherit;
+      }
+      button:hover { background: #2b3a52; }
+      .rotate-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 10;
+        font-size: 11px;
+        background: rgba(0, 0, 0, 0.55);
+        border-color: var(--border-2);
+      }
+
+      #charts {
+        padding: 14px 18px 12px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      #charts .charts-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 10px;
+      }
+      #chart-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        flex: 1;
+        min-height: 0;
+      }
+      .chart-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .chart-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .chart-cat {
+        font-size: 10px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .chart-title {
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 2px;
+      }
+      .chart-stat {
+        text-align: right;
+      }
+      .chart-pct {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .chart-delta {
+        font-size: 11px;
+        font-weight: 600;
+      }
+      svg.spark {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="shell">
+      <header id="nav">
+        <div class="brand">
+          <div class="logo">E</div>
+          <span>Earlybird</span>
+        </div>
+        <nav class="links">
+          <a href="#" class="active">Live</a>
+          <a href="#">Explore</a>
+          <a href="#">Portfolio</a>
+          <a href="#">Leaderboard</a>
+        </nav>
+        <div class="right">
+          <div class="balance">balance <b>$12,480</b></div>
+          <div class="profile" title="you_are_early">
+            <div class="avatar">🧿</div>
+            <span class="handle">you_are_early</span>
+          </div>
+        </div>
+      </header>
+
+      <div id="body">
+        <aside id="sidebar">
+          <header>
+            <div class="section-title"><span class="live-dot"></span>Live markets</div>
+            <div class="section-subtitle">current odds · hardcoded</div>
+          </header>
+          <div id="market-list"></div>
+          <div class="sub-header">
+            <div class="section-title">Live now</div>
+            <div class="section-subtitle">recent trades &amp; resolutions</div>
+          </div>
+          <div id="activity-list"></div>
+        </aside>
+
+        <section id="right">
+          <div id="stage">
+            <div id="app"></div>
+            <button id="toggleRotate" class="rotate-btn">pause rotate</button>
+          </div>
+
+          <div id="charts">
+            <div class="charts-head">
+              <div>
+                <div class="section-title">Odds over time</div>
+                <div class="section-subtitle">YES¢ for the three hottest markets</div>
+              </div>
+            </div>
+            <div id="chart-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
