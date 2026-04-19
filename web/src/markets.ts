@@ -28,6 +28,35 @@ const statusColor: Record<LiveMarket["status"], string> = {
   chaos: "#a855f7",
 };
 
+export function renderHotMarkets(container: HTMLElement, markets: LiveMarket[]) {
+  const top = markets.filter((m) => m.status === "hot" || m.status === "chaos").slice(0, 3);
+  container.innerHTML = "";
+  for (const m of top) {
+    const no = 100 - m.yes;
+    const el = document.createElement("div");
+    el.className = "hot-market-block";
+    el.innerHTML = `
+      <div class="hot-market-head">
+        <span class="hot-market-name">${m.thumbnail} ${m.category}</span>
+        <span class="hot-market-badge" style="background:${statusColor[m.status]}22;color:${statusColor[m.status]}">• ${m.status}</span>
+      </div>
+      <div class="hot-market-title">${m.title}</div>
+      <div class="hot-odds">
+        <div class="hot-odd yes">
+          <div class="hot-odd-side">YES</div>
+          <span class="hot-odd-value">${m.yes}¢</span>
+        </div>
+        <div class="hot-odd no">
+          <div class="hot-odd-side">NO</div>
+          <span class="hot-odd-value">${no}¢</span>
+        </div>
+      </div>
+      <div class="hot-volume">vol $${fmtVol(m.volume)}</div>
+    `;
+    container.appendChild(el);
+  }
+}
+
 function fmtVol(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
