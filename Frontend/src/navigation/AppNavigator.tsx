@@ -3,7 +3,10 @@ import * as Haptics from 'expo-haptics';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Image, Text } from 'react-native';
 import { useAppStore } from '@/store/useAppStore';
+
+const LOGO = require('@/assets/branding/earlybird_logo1.png');
 import { AuthScreen, InterestSelectionScreen, NotificationsOptInScreen, OnboardingCarouselScreen, SplashScreen, WalletSetupSuccessScreen, WelcomeScreen } from '@/screens/auth/AuthScreens';
 import { CategoryScreen, ExploreScreen } from '@/screens/explore/ExploreScreens';
 import { HomeFeedScreen, MarketDetailScreen, QuickBetBottomSheet } from '@/screens/home/HomeScreens';
@@ -11,6 +14,7 @@ import { BestCallsScreen, LeaderboardScreen } from '@/screens/leaderboard/Leader
 import { PortfolioScreen, PositionDetailScreen } from '@/screens/portfolio/PortfolioScreens';
 import { BadgesScreen, EditProfileScreen, ProfileScreen } from '@/screens/profile/ProfileScreens';
 import { NotificationsInboxScreen, SearchModalScreen, ShareReceiptScreen } from '@/screens/shared/SharedScreens';
+import { t } from '@/theme/tokens';
 
 const Root = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -20,26 +24,24 @@ const themed = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: '#161825',
-    card: '#1C2235',
-    border: '#2A324D',
-    text: '#F2F5FF',
-    primary: '#3056E8',
-    notification: '#F4CF59'
+    background: t.colors.background,
+    card: t.colors.card,
+    border: t.colors.border,
+    text: t.colors.text,
+    primary: t.colors.accent,
+    notification: t.colors.accent2,
   }
 };
 
-type TabName = 'Home' | 'Explore' | 'Portfolio' | 'Leaderboard' | 'Profile';
+type TabName = 'Feed' | 'Tribe' | 'Bets' | 'Wallet';
 
-const iconMap: Record<TabName, keyof typeof Ionicons.glyphMap> = {
-  Home: 'home',
-  Explore: 'compass',
-  Portfolio: 'wallet',
-  Leaderboard: 'trophy',
-  Profile: 'person',
+const tabIcons: Record<TabName, keyof typeof Ionicons.glyphMap> = {
+  Feed: 'home',
+  Tribe: 'people',
+  Bets: 'stats-chart',
+  Wallet: 'wallet',
 };
 
-const icon = (name: string) => iconMap[name as TabName] ?? 'ellipse';
 const makeTabStack = (name: string, component: any, extras: [string, any][] = []) => () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen name={`${name}Main`} component={component} />
@@ -47,11 +49,23 @@ const makeTabStack = (name: string, component: any, extras: [string, any][] = []
   </Stack.Navigator>
 );
 
-const HomeStack = makeTabStack('Home', HomeFeedScreen, [['MarketDetail', MarketDetailScreen], ['NotificationsInbox', NotificationsInboxScreen], ['ShareReceipt', ShareReceiptScreen]]);
-const ExploreStack = makeTabStack('Explore', ExploreScreen, [['Category', CategoryScreen], ['MarketDetail', MarketDetailScreen], ['SearchModal', SearchModalScreen]]);
-const PortfolioStack = makeTabStack('Portfolio', PortfolioScreen, [['PositionDetail', PositionDetailScreen], ['ShareReceipt', ShareReceiptScreen]]);
-const LeaderStack = makeTabStack('Leaderboard', LeaderboardScreen, [['BestCalls', BestCallsScreen]]);
-const ProfileStack = makeTabStack('Profile', ProfileScreen, [['EditProfile', EditProfileScreen], ['Badges', BadgesScreen], ['ShareReceipt', ShareReceiptScreen]]);
+const HomeStack = makeTabStack('Home', HomeFeedScreen, [
+  ['MarketDetail', MarketDetailScreen],
+  ['NotificationsInbox', NotificationsInboxScreen],
+  ['ShareReceipt', ShareReceiptScreen],
+]);
+const TribeStack = makeTabStack('Leaderboard', LeaderboardScreen, [['BestCalls', BestCallsScreen]]);
+const BetsStack = makeTabStack('Portfolio', PortfolioScreen, [
+  ['PositionDetail', PositionDetailScreen],
+  ['ShareReceipt', ShareReceiptScreen],
+]);
+const WalletStack = makeTabStack('Profile', ProfileScreen, [
+  ['EditProfile', EditProfileScreen],
+  ['Badges', BadgesScreen],
+  ['ShareReceipt', ShareReceiptScreen],
+  ['Category', CategoryScreen],
+  ['SearchModal', SearchModalScreen],
+]);
 
 const MainTabs = () => (
   <>
@@ -59,23 +73,35 @@ const MainTabs = () => (
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#161825',
-          borderTopColor: '#2A324D',
-          height: 66,
-          paddingTop: 6
+          backgroundColor: 'rgba(13,14,26,0.96)',
+          borderTopColor: t.colors.border,
+          borderTopWidth: 1,
+          height: 72,
+          paddingTop: 8,
+          paddingBottom: 10,
         },
-        tabBarActiveTintColor: '#3056E8',
-        tabBarInactiveTintColor: '#8892B0',
-        tabBarLabelStyle: { fontFamily: 'DMSans_500Medium', fontSize: 11 },
-        tabBarIcon: ({ color, focused }) => <Ionicons name={icon(route.name)} size={focused ? 22 : 20} color={color} />
+        tabBarActiveTintColor: t.colors.text,
+        tabBarInactiveTintColor: t.colors.muted,
+        tabBarLabelStyle: { fontFamily: 'DMSans_600SemiBold', fontSize: 10, letterSpacing: 0.8, textTransform: 'uppercase', marginTop: 2 },
+        tabBarIcon: ({ color, focused }) => {
+          if (route.name === 'Feed') {
+            return <Image source={LOGO} style={{ height: focused ? 22 : 18, width: focused ? 66 : 54, resizeMode: 'contain', opacity: focused ? 1 : 0.4 }} />;
+          }
+          return (
+            <Ionicons
+              name={tabIcons[route.name as TabName] ?? 'ellipse'}
+              size={focused ? 22 : 20}
+              color={focused ? t.colors.accent2 : color}
+            />
+          );
+        },
       })}
       screenListeners={{ tabPress: () => Haptics.selectionAsync() }}
     >
-      <Tab.Screen name="Home" component={HomeStack} />
-      <Tab.Screen name="Explore" component={ExploreStack} />
-      <Tab.Screen name="Portfolio" component={PortfolioStack} />
-      <Tab.Screen name="Leaderboard" component={LeaderStack} />
-      <Tab.Screen name="Profile" component={ProfileStack} />
+      <Tab.Screen name="Feed" component={HomeStack} />
+      <Tab.Screen name="Tribe" component={TribeStack} />
+      <Tab.Screen name="Bets" component={BetsStack} />
+      <Tab.Screen name="Wallet" component={WalletStack} />
     </Tab.Navigator>
     <QuickBetBottomSheet navigation={{ navigate: () => {} }} />
   </>
@@ -95,5 +121,11 @@ const AuthStack = () => (
 
 export const AppNavigator = () => {
   const authed = useAppStore((s) => s.authed);
-  return <NavigationContainer theme={themed}><Root.Navigator screenOptions={{ headerShown: false }}><Root.Screen name={authed ? 'App' : 'Auth'} component={authed ? MainTabs : AuthStack} /></Root.Navigator></NavigationContainer>;
+  return (
+    <NavigationContainer theme={themed}>
+      <Root.Navigator screenOptions={{ headerShown: false }}>
+        <Root.Screen name={authed ? 'App' : 'Auth'} component={authed ? MainTabs : AuthStack} />
+      </Root.Navigator>
+    </NavigationContainer>
+  );
 };

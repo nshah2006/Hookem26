@@ -1,49 +1,73 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ScrollView, Text, View } from 'react-native';
-import { ChartCard, PositionCard } from '@/components/market/cards';
-import { AppContainer, CategoryChip, EmptyState, ScreenHeader, SectionHeader, StatCard } from '@/components/ui/primitives';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ChartCard, PositionCard, SettledPositionCard } from '@/components/market/cards';
+import { AppContainer, EmptyState, MonoLabel, ScreenHeader, SectionHeader, YellowAccentBar } from '@/components/ui/primitives';
 import { api } from '@/services/api/mockApi';
 import { markets } from '@/services/mocks/data';
+import { t } from '@/theme/tokens';
 
 export const PortfolioScreen = ({ navigation }: any) => {
   const { data = [] } = useQuery({ queryKey: ['portfolio'], queryFn: api.getPortfolio });
+  const [tab, setTab] = useState<'active' | 'settled'>('active');
   const open = data.filter((p) => p.status === 'open');
+  const settled = data.filter((p) => p.status !== 'open');
+  const careerPnl = settled.reduce((acc, p) => acc + (p.currentValue - p.amount), 0);
 
   return (
     <AppContainer>
-      <ScreenHeader title="Portfolio" />
+      {/* Header */}
+      <View style={{ marginTop: 52, marginBottom: 16 }}>
+        <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 26, color: t.colors.text, fontStyle: 'italic', letterSpacing: -0.5 }}>your bets</Text>
+      </View>
 
-      {/* Stats row */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        className="mb-1"
-        contentContainerStyle={{ paddingRight: 16 }}
-      >
-        <StatCard label="Balance"  value="$4,206" />
-        <StatCard label="PnL"      value="+$512" />
-        <StatCard label="Win rate" value="61%" />
-        <StatCard label="Streak"   value="🔥 6" />
-      </ScrollView>
+      {/* Active / Settled toggle */}
+      <View style={{ flexDirection: 'row', marginBottom: 16, borderRadius: 12, borderWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.card, padding: 4 }}>
+        {(['active', 'settled'] as const).map((key) => (
+          <Pressable
+            key={key}
+            onPress={() => setTab(key)}
+            style={{
+              flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center',
+              backgroundColor: tab === key ? t.colors.background : 'transparent',
+              borderWidth: tab === key ? 1 : 0,
+              borderColor: t.colors.borderLight,
+            }}
+          >
+            <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: tab === key ? t.colors.text : t.colors.muted }}>
+              {key} · {key === 'active' ? open.length : settled.length}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
-        {/* Open positions */}
-        <SectionHeader title="Open positions" />
-        {open.length ? (
-          open.map((p) => (
-            <PositionCard
-              key={p.id}
-              p={p}
-              onPress={() => navigation.navigate('PositionDetail', { positionId: p.id })}
-            />
-          ))
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+        {tab === 'active' ? (
+          open.length ? open.map((p) => (
+            <PositionCard key={p.id} p={p} onPress={() => navigation.navigate('PositionDetail', { positionId: p.id })} />
+          )) : (
+            <EmptyState title="No active bets" subtitle="Fire off your first call from the Feed." />
+          )
         ) : (
-          <EmptyState title="No open bets" subtitle="Fire off your first call from Home." />
-        )}
+          <>
+            {settled.length ? settled.map((p) => (
+              <SettledPositionCard key={p.id} p={p} onPress={() => navigation.navigate('PositionDetail', { positionId: p.id })} />
+            )) : (
+              <EmptyState title="No settled bets" subtitle="Your closed positions will appear here." />
+            )}
 
-        {/* Category performance chart */}
-        <SectionHeader title="Category performance" />
-        <ChartCard values={markets.slice(0, 10).map((m) => m.yes)} />
+            {/* Career P&L */}
+            {settled.length > 0 && (
+              <View style={{ marginTop: 20, borderRadius: 16, borderWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.card, padding: 18 }}>
+                <MonoLabel color={t.colors.muted}>Career P&L</MonoLabel>
+                <Text style={{ fontFamily: 'DMSans_900Black', fontSize: 40, color: careerPnl >= 0 ? t.colors.success : t.colors.danger, marginTop: 6 }}>
+                  {careerPnl >= 0 ? '+' : ''}{careerPnl.toFixed(0)}
+                </Text>
+                <YellowAccentBar />
+              </View>
+            )}
+          </>
+        )}
       </ScrollView>
     </AppContainer>
   );
@@ -53,7 +77,11 @@ export const PositionDetailScreen = ({ route, navigation }: any) => {
   const { data = [] } = useQuery({ queryKey: ['portfolio'], queryFn: api.getPortfolio });
   const p = data.find((x) => x.id === route.params.positionId) ?? data[0];
 
-  if (!p) return <EmptyState title="No position" subtitle="This ticket does not exist." />;
+  if (!p) return (
+    <AppContainer>
+      <EmptyState title="No position" subtitle="This ticket does not exist." />
+    </AppContainer>
+  );
 
   const isUp = p.currentValue >= p.amount;
   const pnl = (p.currentValue - p.amount).toFixed(2);
@@ -61,45 +89,45 @@ export const PositionDetailScreen = ({ route, navigation }: any) => {
   return (
     <AppContainer>
       <ScreenHeader
-        title="Position"
-        right={<CategoryChip label="Share" onPress={() => navigation.navigate('ShareReceipt')} />}
+        back
+        onBack={() => navigation.goBack()}
+        right={
+          <Pressable
+            onPress={() => navigation.navigate('ShareReceipt')}
+            style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.card }}
+          >
+            <Text style={{ fontFamily: 'DMSans_600SemiBold', fontSize: 12, color: t.colors.mutedLight }}>Share</Text>
+          </Pressable>
+        }
       />
 
-      <View className="rounded-2xl border border-[#2A324D] bg-card p-5 gap-4">
-        {/* Market title */}
-        <Text className="font-dm-semibold text-lg leading-snug text-white">{p.marketTitle}</Text>
+      <View style={{ borderRadius: 18, borderWidth: 1, borderColor: t.colors.borderLight, borderLeftWidth: 3, borderLeftColor: isUp ? t.colors.success : t.colors.danger, backgroundColor: t.colors.card, padding: 18, gap: 14 }}>
+        <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 18, color: t.colors.text, fontStyle: 'italic', lineHeight: 24 }}>{p.marketTitle}</Text>
 
-        {/* Side badge */}
-        <View className="flex-row gap-2">
-          <View className={`rounded-full px-3 py-1 ${p.side === 'YES' ? 'bg-emerald-600/20' : 'bg-rose-600/20'}`}>
-            <Text className={`font-dm-bold text-xs ${p.side === 'YES' ? 'text-emerald-400' : 'text-rose-400'}`}>
-              {p.side}
-            </Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: p.side === 'YES' ? '#2C5FE420' : '#E8404020', borderWidth: 1, borderColor: p.side === 'YES' ? '#2C5FE440' : '#E8404040' }}>
+            <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 11, color: p.side === 'YES' ? '#4D8AFF' : '#F06060' }}>{p.side}</Text>
           </View>
         </View>
 
-        {/* Financials */}
-        <View className="gap-2">
-          <View className="flex-row justify-between">
-            <Text className="font-dm text-sm text-muted">Stake</Text>
-            <Text className="font-dm-medium text-sm text-white">${p.amount}</Text>
+        <View style={{ gap: 10 }}>
+          {[
+            ['Stake', `${p.amount} $STAKE`, false],
+            ['Current value', `${p.currentValue} $STAKE`, true],
+          ].map(([label, val, colored]) => (
+            <View key={label as string} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <MonoLabel>{label as string}</MonoLabel>
+              <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 14, color: colored ? (isUp ? t.colors.success : t.colors.danger) : t.colors.text }}>{val as string}</Text>
+            </View>
+          ))}
+          <View style={{ height: 1, backgroundColor: t.colors.border }} />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <MonoLabel>Unrealised P&L</MonoLabel>
+            <Text style={{ fontFamily: 'DMSans_900Black', fontSize: 16, color: isUp ? t.colors.success : t.colors.danger }}>{isUp ? '+' : ''}{pnl}</Text>
           </View>
-          <View className="flex-row justify-between">
-            <Text className="font-dm text-sm text-muted">Current value</Text>
-            <Text className={`font-dm-semibold text-sm ${isUp ? 'text-emerald-400' : 'text-rose-400'}`}>
-              ${p.currentValue}
-            </Text>
-          </View>
-          <View className="h-px bg-[#2A324D]" />
-          <View className="flex-row justify-between">
-            <Text className="font-dm text-sm text-muted">Unrealised P&L</Text>
-            <Text className={`font-dm-bold text-sm ${isUp ? 'text-emerald-400' : 'text-rose-400'}`}>
-              {isUp ? '+' : ''}{pnl}
-            </Text>
-          </View>
-          <View className="flex-row justify-between">
-            <Text className="font-dm text-sm text-muted">Potential payout</Text>
-            <Text className="font-dm-semibold text-sm text-accent2">${p.potentialPayout}</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <MonoLabel color={t.colors.accent2}>Potential Payout</MonoLabel>
+            <Text style={{ fontFamily: 'DMSans_700Bold', fontSize: 14, color: t.colors.accent2 }}>{p.potentialPayout ?? Math.round(p.amount * 1.7)} $STAKE</Text>
           </View>
         </View>
       </View>
