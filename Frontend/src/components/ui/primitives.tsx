@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, PressableProps, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { t } from '@/theme/tokens';
 
@@ -9,7 +9,7 @@ export const AppContainer = ({ children }: { children: ReactNode }) => <View cla
 export const ScreenHeader = ({ title, right }: { title: string; right?: ReactNode }) => (
   <View className="mb-4 mt-2 flex-row items-center justify-between"><Text className="text-2xl font-bold text-white">{title}</Text>{right}</View>
 );
-export const GradientButton = ({ label, onPress, tone = 'accent' }: { label: string; onPress: () => void; tone?: 'accent' | 'muted' }) => (
+export const GradientButton = ({ label, onPress, tone = 'accent' }: { label: string; onPress: PressableProps['onPress']; tone?: 'accent' | 'muted' }) => (
   <Pressable onPress={onPress} className="overflow-hidden rounded-2xl">
     <LinearGradient colors={tone === 'accent' ? [t.colors.accent, '#5B21B6'] : ['#27272A', '#3F3F46']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} className="px-4 py-3">
       <Text className="text-center font-semibold text-white">{label}</Text>
@@ -19,7 +19,7 @@ export const GradientButton = ({ label, onPress, tone = 'accent' }: { label: str
 export const SectionHeader = ({ title, cta }: { title: string; cta?: string }) => (
   <View className="mb-2 mt-4 flex-row items-center justify-between"><Text className="text-lg font-semibold text-white">{title}</Text>{cta && <Text className="text-sm text-accent2">{cta}</Text>}</View>
 );
-export const CategoryChip = ({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) => (
+export const CategoryChip = ({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: PressableProps['onPress'] }) => (
   <Pressable onPress={onPress} className={`mr-2 rounded-full px-3 py-2 ${selected ? 'bg-accent' : 'bg-card'}`}><Text className="text-xs font-semibold text-white">{label}</Text></Pressable>
 );
 export const OddsPill = ({ side, value }: { side: 'YES' | 'NO'; value: number }) => <View className={`rounded-full px-3 py-1 ${side === 'YES' ? 'bg-emerald-500/20' : 'bg-rose-500/20'}`}><Text className={`text-xs font-bold ${side === 'YES' ? 'text-emerald-400' : 'text-rose-400'}`}>{side} {value}¢</Text></View>;

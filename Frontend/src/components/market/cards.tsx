@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, PressableProps, Text, View } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
 import { Market, Position, ReceiptCardData } from '@/types/models';
 import { AnimatedIn, Card, CategoryChip, OddsPill } from '@/components/ui/primitives';
@@ -9,7 +9,7 @@ export const CountdownBadge = ({ deadline }: { deadline: string }) => {
   return <Text className="rounded-full bg-zinc-800 px-2 py-1 text-xs text-zinc-300">{h}h left</Text>;
 };
 
-export const MarketCard = ({ market, onPress, onQuickBet, index = 0 }: { market: Market; onPress: () => void; onQuickBet: () => void; index?: number }) => (
+export const MarketCard = ({ market, onPress, onQuickBet, index = 0 }: { market: Market; onPress: PressableProps['onPress']; onQuickBet: () => void; index?: number }) => (
   <AnimatedIn i={index}>
     <Pressable onPress={onPress} className="mb-3 rounded-2xl bg-card p-4">
       <View className="mb-2 flex-row items-center justify-between"><CategoryChip label={market.category} /><Text className="text-xs text-accent2">{market.status.toUpperCase()}</Text></View>
@@ -24,9 +24,9 @@ export const MarketCard = ({ market, onPress, onQuickBet, index = 0 }: { market:
   </AnimatedIn>
 );
 
-export const HeroMarketCard = ({ market, onPress }: { market: Market; onPress: () => void }) => <Pressable onPress={onPress} className="mb-3 rounded-3xl bg-violet-600/20 p-5"><Text className="text-xs font-semibold text-violet-300">Biggest Chaos Right Now</Text><Text className="mt-1 text-xl font-bold text-white">{market.title}</Text><View className="mt-3 flex-row gap-2"><OddsPill side="YES" value={market.yes} /><OddsPill side="NO" value={market.no} /></View></Pressable>;
+export const HeroMarketCard = ({ market, onPress }: { market: Market; onPress: PressableProps['onPress'] }) => <Pressable onPress={onPress} className="mb-3 rounded-3xl bg-violet-600/20 p-5"><Text className="text-xs font-semibold text-violet-300">Biggest Chaos Right Now</Text><Text className="mt-1 text-xl font-bold text-white">{market.title}</Text><View className="mt-3 flex-row gap-2"><OddsPill side="YES" value={market.yes} /><OddsPill side="NO" value={market.no} /></View></Pressable>;
 
-export const PositionCard = ({ p, onPress }: { p: Position; onPress?: () => void }) => <Pressable onPress={onPress} className="mb-3 rounded-2xl bg-card p-4"><Text className="font-semibold text-white">{p.marketTitle}</Text><Text className="mt-1 text-xs text-muted">{p.side} · Stake ${p.amount}</Text><Text className={`mt-1 font-semibold ${p.currentValue >= p.amount ? 'text-emerald-400' : 'text-rose-400'}`}>Now ${p.currentValue}</Text></Pressable>;
+export const PositionCard = ({ p, onPress }: { p: Position; onPress?: PressableProps['onPress'] }) => <Pressable onPress={onPress} className="mb-3 rounded-2xl bg-card p-4"><Text className="font-semibold text-white">{p.marketTitle}</Text><Text className="mt-1 text-xs text-muted">{p.side} · Stake ${p.amount}</Text><Text className={`mt-1 font-semibold ${p.currentValue >= p.amount ? 'text-emerald-400' : 'text-rose-400'}`}>Now ${p.currentValue}</Text></Pressable>;
 
 export const ChartCard = ({ values }: { values: number[] }) => (
   <Card>
