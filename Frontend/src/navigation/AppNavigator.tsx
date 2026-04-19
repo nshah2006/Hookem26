@@ -18,7 +18,17 @@ const Stack = createNativeStackNavigator();
 
 const themed = { ...DarkTheme, colors: { ...DarkTheme.colors, background: '#09090B', card: '#141419', border: '#27272A' } };
 
-const icon = (n: any) => ({ Home: 'home', Explore: 'compass', Portfolio: 'wallet', Leaderboard: 'trophy', Profile: 'person' }[n] as any);
+type TabName = 'Home' | 'Explore' | 'Portfolio' | 'Leaderboard' | 'Profile';
+
+const iconMap: Record<TabName, keyof typeof Ionicons.glyphMap> = {
+  Home: 'home',
+  Explore: 'compass',
+  Portfolio: 'wallet',
+  Leaderboard: 'trophy',
+  Profile: 'person',
+};
+
+const icon = (name: string) => iconMap[name as TabName] ?? 'ellipse';
 const makeTabStack = (name: string, component: any, extras: [string, any][] = []) => () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen name={`${name}Main`} component={component} />
