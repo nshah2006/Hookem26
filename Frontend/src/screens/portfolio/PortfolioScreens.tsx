@@ -65,14 +65,14 @@ export const PositionDetailScreen = ({ route, navigation }: any) => {
         right={<CategoryChip label="Share" onPress={() => navigation.navigate('ShareReceipt')} />}
       />
 
-      <View className="rounded-2xl bg-card p-5 gap-4">
+      <View className="rounded-2xl border border-[#2A324D] bg-card p-5 gap-4">
         {/* Market title */}
-        <Text className="text-lg font-semibold text-white leading-snug">{p.marketTitle}</Text>
+        <Text className="font-dm-semibold text-lg leading-snug text-white">{p.marketTitle}</Text>
 
         {/* Side badge */}
         <View className="flex-row gap-2">
           <View className={`rounded-full px-3 py-1 ${p.side === 'YES' ? 'bg-emerald-600/20' : 'bg-rose-600/20'}`}>
-            <Text className={`text-xs font-bold ${p.side === 'YES' ? 'text-emerald-400' : 'text-rose-400'}`}>
+            <Text className={`font-dm-bold text-xs ${p.side === 'YES' ? 'text-emerald-400' : 'text-rose-400'}`}>
               {p.side}
             </Text>
           </View>
@@ -81,25 +81,25 @@ export const PositionDetailScreen = ({ route, navigation }: any) => {
         {/* Financials */}
         <View className="gap-2">
           <View className="flex-row justify-between">
-            <Text className="text-sm text-zinc-500">Stake</Text>
-            <Text className="text-sm font-medium text-white">${p.amount}</Text>
+            <Text className="font-dm text-sm text-muted">Stake</Text>
+            <Text className="font-dm-medium text-sm text-white">${p.amount}</Text>
           </View>
           <View className="flex-row justify-between">
-            <Text className="text-sm text-zinc-500">Current value</Text>
-            <Text className={`text-sm font-semibold ${isUp ? 'text-emerald-400' : 'text-rose-400'}`}>
+            <Text className="font-dm text-sm text-muted">Current value</Text>
+            <Text className={`font-dm-semibold text-sm ${isUp ? 'text-emerald-400' : 'text-rose-400'}`}>
               ${p.currentValue}
             </Text>
           </View>
-          <View className="h-px bg-zinc-800" />
+          <View className="h-px bg-[#2A324D]" />
           <View className="flex-row justify-between">
-            <Text className="text-sm text-zinc-500">Unrealised P&L</Text>
-            <Text className={`text-sm font-bold ${isUp ? 'text-emerald-400' : 'text-rose-400'}`}>
+            <Text className="font-dm text-sm text-muted">Unrealised P&L</Text>
+            <Text className={`font-dm-bold text-sm ${isUp ? 'text-emerald-400' : 'text-rose-400'}`}>
               {isUp ? '+' : ''}{pnl}
             </Text>
           </View>
           <View className="flex-row justify-between">
-            <Text className="text-sm text-zinc-500">Potential payout</Text>
-            <Text className="text-sm font-semibold text-accent2">${p.potentialPayout}</Text>
+            <Text className="font-dm text-sm text-muted">Potential payout</Text>
+            <Text className="font-dm-semibold text-sm text-accent2">${p.potentialPayout}</Text>
           </View>
         </View>
       </View>

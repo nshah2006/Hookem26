@@ -4,22 +4,35 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { useForm } from 'react-hook-form';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { markets } from '@/services/mocks/data';
 import { useAppStore } from '@/store/useAppStore';
 import { MarketCategory } from '@/types/models';
 import { AppContainer, CategoryChip, GradientButton, ScreenHeader, SectionHeader } from '@/components/ui/primitives';
 
 const interests: MarketCategory[] = ['Creators','TikTok / Reels','Music','Meme Coins','Internet Drama','Viral Posts','Streamer / YouTube','Celebrity / Influencer','AI Slop / Tech Hype','Discord / Reddit Lore','Sports Culture','Degenerate Forecasts'];
 
+const LogoBadge = ({ compact = false }: { compact?: boolean }) => (
+  <View className={`overflow-hidden rounded-2xl border border-[#2A324D] bg-white ${compact ? 'w-44 p-2' : 'w-64 p-3'}`}>
+    <Image
+      source={require('../../assets/branding/earlybird-logo.png')}
+      className={`${compact ? 'h-8' : 'h-12'} w-full`}
+      resizeMode="contain"
+      accessibilityLabel="Earlybird logo"
+    />
+  </View>
+);
+
 export const SplashScreen = ({ navigation }: any) => (
   <AppContainer>
     <View className="flex-1 items-center justify-center gap-2">
-      <Animated.Text entering={FadeInDown.delay(0).duration(400)} className="text-5xl font-black text-white">
+      <Animated.View entering={FadeInDown.delay(0).duration(400)} className="mb-5">
+        <LogoBadge />
+      </Animated.View>
+      <Animated.Text entering={FadeInDown.delay(0).duration(400)} className="font-dm-black text-5xl text-white">
         HypePredict
       </Animated.Text>
-      <Animated.Text entering={FadeInDown.delay(80).duration(400)} className="text-base text-zinc-400">
+      <Animated.Text entering={FadeInDown.delay(80).duration(400)} className="font-dm text-base text-muted">
         Bet on what goes viral
       </Animated.Text>
     </View>
@@ -32,10 +45,13 @@ export const SplashScreen = ({ navigation }: any) => (
 export const WelcomeScreen = ({ navigation }: any) => (
   <AppContainer>
     <View className="flex-1 justify-center gap-4">
-      <Animated.Text entering={FadeInDown.delay(0).duration(400)} className="text-5xl font-black text-white leading-tight">
+      <Animated.View entering={FadeInDown.delay(0).duration(350)} className="mb-2">
+        <LogoBadge compact />
+      </Animated.View>
+      <Animated.Text entering={FadeInDown.delay(0).duration(400)} className="font-dm-black text-5xl leading-tight text-white">
         {'Call the internet\nearly.'}
       </Animated.Text>
-      <Animated.Text entering={FadeInDown.delay(70).duration(400)} className="text-base text-zinc-400 leading-relaxed">
+      <Animated.Text entering={FadeInDown.delay(70).duration(400)} className="font-dm text-base leading-relaxed text-muted">
         Prediction markets for creators, memes, coins, and chaos.
       </Animated.Text>
     </View>
@@ -70,24 +86,27 @@ export const AuthScreen = ({ navigation }: any) => {
 
   return (
     <AppContainer>
+      <View className="mb-3 items-start">
+        <LogoBadge compact />
+      </View>
       <ScreenHeader title="Sign in" />
       <View className="gap-4">
 
         {/* Email field */}
         <View className="gap-1.5">
-          <Text className="text-sm font-medium text-zinc-400">Email</Text>
+          <Text className="font-dm-medium text-sm text-muted">Email</Text>
           <TextInput
             onChangeText={(v) => setValue('email', v)}
             onFocus={() => setEmailFocused(true)}
             onBlur={() => setEmailFocused(false)}
             placeholder="you@example.com"
-            placeholderTextColor="#52525B"
+            placeholderTextColor="#8892B0"
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
             textContentType="emailAddress"
             accessibilityLabel="Email address"
-            className={`rounded-2xl bg-card px-4 py-4 text-base text-white border ${emailFocused ? 'border-violet-500' : 'border-transparent'}`}
+            className={`rounded-2xl border bg-card px-4 py-4 font-dm text-base text-white ${emailFocused ? 'border-accent' : 'border-[#2A324D]'}`}
           />
           {errors.email && (
             <Text className="text-xs text-rose-400">Enter a valid email address.</Text>
@@ -96,18 +115,18 @@ export const AuthScreen = ({ navigation }: any) => {
 
         {/* Password field */}
         <View className="gap-1.5">
-          <Text className="text-sm font-medium text-zinc-400">Password</Text>
-          <View className={`flex-row items-center rounded-2xl bg-card px-4 border ${passwordFocused ? 'border-violet-500' : 'border-transparent'}`}>
+          <Text className="font-dm-medium text-sm text-muted">Password</Text>
+          <View className={`flex-row items-center rounded-2xl border bg-card px-4 ${passwordFocused ? 'border-accent' : 'border-[#2A324D]'}`}>
             <TextInput
               onChangeText={(v) => setValue('password', v)}
               onFocus={() => setPasswordFocused(true)}
               onBlur={() => setPasswordFocused(false)}
               secureTextEntry={!showPassword}
               placeholder="Min. 6 characters"
-              placeholderTextColor="#52525B"
+              placeholderTextColor="#8892B0"
               textContentType="password"
               accessibilityLabel="Password"
-              className="flex-1 py-4 text-base text-white"
+              className="flex-1 py-4 font-dm text-base text-white"
             />
             <Pressable
               onPress={() => setShowPassword((v) => !v)}
@@ -117,7 +136,7 @@ export const AuthScreen = ({ navigation }: any) => {
               <Ionicons
                 name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                 size={20}
-                color="#71717A"
+                color="#8892B0"
               />
             </Pressable>
           </View>
@@ -137,9 +156,9 @@ export const AuthScreen = ({ navigation }: any) => {
 
         {/* Divider */}
         <View className="flex-row items-center gap-3">
-          <View className="flex-1 h-px bg-zinc-800" />
-          <Text className="text-xs text-zinc-500">or</Text>
-          <View className="flex-1 h-px bg-zinc-800" />
+          <View className="h-px flex-1 bg-[#2A324D]" />
+          <Text className="font-dm text-xs text-muted">or</Text>
+          <View className="h-px flex-1 bg-[#2A324D]" />
         </View>
 
         {/* Social auth */}
@@ -167,14 +186,14 @@ export const OnboardingCarouselScreen = ({ navigation }: any) => (
         <Animated.View
           key={item.title}
           entering={FadeInDown.delay(idx * 60).duration(350)}
-          className="mb-3 rounded-3xl bg-violet-600/20 p-5 flex-row items-center gap-4"
+          className="mb-3 flex-row items-center gap-4 rounded-3xl border border-[#4968F0] bg-accent/20 p-5"
         >
-          <View className="rounded-2xl bg-violet-600/30 p-3">
-            <Ionicons name={item.icon} size={24} color="#A78BFA" />
+          <View className="rounded-2xl bg-accent/30 p-3">
+            <Ionicons name={item.icon} size={24} color="#F4CF59" />
           </View>
           <View className="flex-1">
-            <Text className="text-lg font-bold text-white">{item.title}</Text>
-            <Text className="mt-1 text-sm text-zinc-400">Built for doomscrollers with a thesis.</Text>
+            <Text className="font-dm-bold text-lg text-white">{item.title}</Text>
+            <Text className="mt-1 font-dm text-sm text-muted">Built for doomscrollers with a thesis.</Text>
           </View>
         </Animated.View>
       ))}
@@ -214,12 +233,12 @@ export const NotificationsOptInScreen = ({ navigation }: any) => {
   return (
     <AppContainer>
       <View className="flex-1 justify-center items-center gap-6">
-        <View className="rounded-full bg-violet-600/20 p-6">
-          <Ionicons name="notifications-outline" size={48} color="#A78BFA" />
+        <View className="rounded-full border border-[#4968F0] bg-accent/20 p-6">
+          <Ionicons name="notifications-outline" size={48} color="#F4CF59" />
         </View>
         <View className="gap-2 items-center">
-          <Text className="text-3xl font-bold text-white text-center">Never miss a swing.</Text>
-          <Text className="text-base text-zinc-400 text-center leading-relaxed">
+          <Text className="text-center font-dm-bold text-3xl text-white">Never miss a swing.</Text>
+          <Text className="text-center font-dm text-base leading-relaxed text-muted">
             Get alerts for moving odds, expiring markets, and streak danger.
           </Text>
         </View>
@@ -248,8 +267,8 @@ export const WalletSetupSuccessScreen = () => {
           <Ionicons name="checkmark-circle-outline" size={56} color="#10B981" />
         </View>
         <View className="items-center gap-1">
-          <Text className="text-2xl font-bold text-white">Wallet ready</Text>
-          <Text className="text-base text-zinc-400">Mock balance: $420.69</Text>
+          <Text className="font-dm-bold text-2xl text-white">Wallet ready</Text>
+          <Text className="font-dm text-base text-muted">Mock balance: $420.69</Text>
         </View>
         <SectionHeader title="You're in." />
       </View>

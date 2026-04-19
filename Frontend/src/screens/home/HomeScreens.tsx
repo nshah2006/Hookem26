@@ -98,8 +98,8 @@ export const MarketDetailScreen = ({ route, navigation }: any) => {
         />
 
         {/* Market title + criteria */}
-        <Text className="text-2xl font-bold text-white leading-tight">{market.title}</Text>
-        <Text className="mt-2 text-base text-zinc-400 leading-relaxed">{market.criteria}</Text>
+        <Text className="font-dm-bold text-2xl leading-tight text-white">{market.title}</Text>
+        <Text className="mt-2 font-dm text-base leading-relaxed text-muted">{market.criteria}</Text>
 
         {/* Metadata chips */}
         <View className="mt-4 flex-row gap-2 flex-wrap">
@@ -116,8 +116,8 @@ export const MarketDetailScreen = ({ route, navigation }: any) => {
         <SectionHeader title="Related markets" />
         {[1, 2, 3].map((v) => (
           <View key={v} className="mb-2 rounded-2xl bg-card p-4 flex-row items-center justify-between">
-            <Text className="text-white flex-1 mr-2">{market.title.replace('?', '')} (alt scenario {v})?</Text>
-            <Ionicons name="chevron-forward" size={16} color="#52525B" />
+            <Text className="mr-2 flex-1 font-dm text-white">{market.title.replace('?', '')} (alt scenario {v})?</Text>
+            <Ionicons name="chevron-forward" size={16} color="#8892B0" />
           </View>
         ))}
       </ScrollView>
@@ -148,14 +148,14 @@ export const QuickBetBottomSheet = ({ navigation }: any) => {
   const fee = (Number(amount || 0) * 0.02).toFixed(2);
 
   return (
-    <View className="absolute bottom-0 left-0 right-0 rounded-t-3xl border border-zinc-800 bg-zinc-950 p-4">
+    <View className="absolute bottom-0 left-0 right-0 rounded-t-3xl border border-[#2A324D] bg-bg p-4">
       {/* Drag handle */}
       <View className="mb-4 items-center">
-        <View className="h-1 w-10 rounded-full bg-zinc-700" />
+        <View className="h-1 w-10 rounded-full bg-[#3A466A]" />
       </View>
 
-      <Text className="text-lg font-bold text-white">Quick Bet</Text>
-      <Text className="mt-1 text-sm text-zinc-400" numberOfLines={2}>{market.title}</Text>
+      <Text className="font-dm-bold text-lg text-white">Quick Bet</Text>
+      <Text className="mt-1 font-dm text-sm text-muted" numberOfLines={2}>{market.title}</Text>
 
       {/* YES / NO toggle */}
       <View className="my-4 flex-row gap-2">
@@ -163,15 +163,15 @@ export const QuickBetBottomSheet = ({ navigation }: any) => {
           className={`flex-1 rounded-xl py-3 items-center border ${side === 'YES' ? 'bg-emerald-600/20 border-emerald-500/50' : 'bg-card border-transparent'}`}
           onTouchEnd={() => setSide('YES')}
         >
-          <Text className={`font-bold text-base ${side === 'YES' ? 'text-emerald-400' : 'text-zinc-500'}`}>YES</Text>
-          <Text className={`text-xs mt-0.5 ${side === 'YES' ? 'text-emerald-500' : 'text-zinc-600'}`}>{market.yes}¢</Text>
+          <Text className={`font-dm-bold text-base ${side === 'YES' ? 'text-emerald-400' : 'text-muted'}`}>YES</Text>
+          <Text className={`mt-0.5 font-dm text-xs ${side === 'YES' ? 'text-emerald-500' : 'text-muted'}`}>{market.yes}¢</Text>
         </View>
         <View
           className={`flex-1 rounded-xl py-3 items-center border ${side === 'NO' ? 'bg-rose-600/20 border-rose-500/50' : 'bg-card border-transparent'}`}
           onTouchEnd={() => setSide('NO')}
         >
-          <Text className={`font-bold text-base ${side === 'NO' ? 'text-rose-400' : 'text-zinc-500'}`}>NO</Text>
-          <Text className={`text-xs mt-0.5 ${side === 'NO' ? 'text-rose-500' : 'text-zinc-600'}`}>{market.no}¢</Text>
+          <Text className={`font-dm-bold text-base ${side === 'NO' ? 'text-rose-400' : 'text-muted'}`}>NO</Text>
+          <Text className={`mt-0.5 font-dm text-xs ${side === 'NO' ? 'text-rose-500' : 'text-muted'}`}>{market.no}¢</Text>
         </View>
       </View>
 
@@ -189,25 +189,25 @@ export const QuickBetBottomSheet = ({ navigation }: any) => {
 
       {/* Custom amount */}
       <View className="gap-1.5 mb-3">
-        <Text className="text-xs font-medium text-zinc-400">Custom amount ($)</Text>
+        <Text className="font-dm-medium text-xs text-muted">Custom amount ($)</Text>
         <TextInput
           value={amount}
           onChangeText={setAmount}
           keyboardType="numeric"
           accessibilityLabel="Bet amount in dollars"
-          className="rounded-xl bg-card px-4 py-4 text-white text-base"
+          className="rounded-xl border border-[#2A324D] bg-card px-4 py-4 font-dm text-base text-white"
         />
       </View>
 
       {/* Payout summary */}
-      <View className="mb-4 rounded-xl bg-card px-4 py-3 flex-row justify-between">
+      <View className="mb-4 flex-row justify-between rounded-xl border border-[#2A324D] bg-card px-4 py-3">
         <View>
-          <Text className="text-xs text-zinc-500">Potential payout</Text>
-          <Text className="text-base font-semibold text-emerald-400">${payout}</Text>
+          <Text className="font-dm text-xs text-muted">Potential payout</Text>
+          <Text className="font-dm-semibold text-base text-emerald-400">${payout}</Text>
         </View>
         <View className="items-end">
-          <Text className="text-xs text-zinc-500">Fee (2%)</Text>
-          <Text className="text-base font-semibold text-zinc-400">${fee}</Text>
+          <Text className="font-dm text-xs text-muted">Fee (2%)</Text>
+          <Text className="font-dm-semibold text-base text-muted">${fee}</Text>
         </View>
       </View>
 

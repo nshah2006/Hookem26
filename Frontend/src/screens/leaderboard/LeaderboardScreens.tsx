@@ -5,7 +5,7 @@ import { AppContainer, CategoryChip, ScreenHeader, SectionHeader } from '@/compo
 import { api } from '@/services/api/mockApi';
 
 const RANK_COLORS: Record<number, string> = {
-  1: '#F59E0B',
+  1: '#F4CF59',
   2: '#A1A1AA',
   3: '#CD7C4A',
 };
@@ -14,29 +14,29 @@ const Row = ({ r, me = false }: any) => {
   const rankColor = RANK_COLORS[r.rank];
   return (
     <View
-      className={`mb-2 flex-row items-center rounded-2xl p-3 gap-2 ${
-        me ? 'bg-violet-600/20 border border-violet-400/40' : 'bg-card'
+      className={`mb-2 flex-row items-center gap-2 rounded-2xl border p-3 ${
+        me ? 'border-[#4968F0] bg-accent/20' : 'border-[#2A324D] bg-card'
       }`}
     >
       {/* Rank */}
       <Text
-        className="w-8 text-sm font-bold text-center"
-        style={{ color: rankColor ?? (me ? '#A78BFA' : '#71717A') }}
+        className="w-8 text-center font-dm-bold text-sm"
+        style={{ color: rankColor ?? (me ? '#F4CF59' : '#8892B0') }}
       >
         {r.rank <= 3 ? ['🥇','🥈','🥉'][r.rank - 1] : `#${r.rank}`}
       </Text>
 
       {/* Avatar + username */}
-      <Text className="flex-1 text-white font-medium" numberOfLines={1}>
+      <Text className="flex-1 font-dm-medium text-white" numberOfLines={1}>
         {r.avatar} {r.username}
-        {me && <Text className="text-violet-400"> · you</Text>}
+        {me && <Text className="text-accent2"> · you</Text>}
       </Text>
 
       {/* Accuracy */}
-      <Text className="w-14 text-right text-sm font-semibold text-emerald-400">{r.accuracy}%</Text>
+      <Text className="w-14 text-right font-dm-semibold text-sm text-emerald-400">{r.accuracy}%</Text>
 
       {/* Winnings */}
-      <Text className="w-20 text-right text-sm text-zinc-400">${r.winnings}</Text>
+      <Text className="w-20 text-right font-dm text-sm text-muted">${r.winnings}</Text>
     </View>
   );
 };
@@ -65,10 +65,10 @@ export const LeaderboardScreen = ({ navigation }: any) => {
 
       {/* Column headers */}
       <View className="mb-1 flex-row items-center gap-2 px-1">
-        <Text className="w-8 text-center text-xs text-zinc-600">#</Text>
-        <Text className="flex-1 text-xs text-zinc-600">Player</Text>
-        <Text className="w-14 text-right text-xs text-zinc-600">Acc.</Text>
-        <Text className="w-20 text-right text-xs text-zinc-600">Winnings</Text>
+        <Text className="w-8 text-center font-dm text-xs text-muted">#</Text>
+        <Text className="flex-1 font-dm text-xs text-muted">Player</Text>
+        <Text className="w-14 text-right font-dm text-xs text-muted">Acc.</Text>
+        <Text className="w-20 text-right font-dm text-xs text-muted">Winnings</Text>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
@@ -88,19 +88,19 @@ export const BestCallsScreen = () => {
       <ScreenHeader title="Best Calls" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         {data.slice(0, 6).map((r, idx) => (
-          <View key={r.id} className="mb-3 rounded-2xl bg-card p-4">
+          <View key={r.id} className="mb-3 rounded-2xl border border-[#2A324D] bg-card p-4">
             {/* Receipt header */}
             <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-xs font-bold text-accent2">CALL #{idx + 1}</Text>
-              <Text className="text-xs text-zinc-500">{r.avatar} {r.username}</Text>
+              <Text className="font-dm-bold text-xs text-accent2">CALL #{idx + 1}</Text>
+              <Text className="font-dm text-xs text-muted">{r.avatar} {r.username}</Text>
             </View>
-            <Text className="text-white text-sm leading-relaxed">
+            <Text className="font-dm text-sm leading-relaxed text-white">
               Called a{' '}
-              <Text className="font-bold text-emerald-400">22¢ YES</Text>
+              <Text className="font-dm-bold text-emerald-400">22¢ YES</Text>
               {' '}that resolved at{' '}
-              <Text className="font-bold text-emerald-400">100¢</Text>.
+              <Text className="font-dm-bold text-emerald-400">100¢</Text>.
             </Text>
-            <Text className="mt-1.5 text-xs text-zinc-500 italic">Receipt energy: immaculate.</Text>
+            <Text className="mt-1.5 font-dm text-xs italic text-muted">Receipt energy: immaculate.</Text>
           </View>
         ))}
       </ScrollView>

@@ -7,10 +7,10 @@ import { api } from '@/services/api/mockApi';
 import { useAppStore } from '@/store/useAppStore';
 
 const CATEGORY_ACCENTS: Record<string, string> = {
-  'Creators':            '#7C3AED',
-  'Meme Coins':          '#22D3EE',
+  'Creators':            '#3056E8',
+  'Meme Coins':          '#F4CF59',
   'Internet Drama':      '#F43F5E',
-  'AI Slop / Tech Hype': '#F59E0B',
+  'AI Slop / Tech Hype': '#F4CF59',
 };
 
 export const ExploreScreen = ({ navigation }: any) => {
@@ -46,19 +46,19 @@ export const ExploreScreen = ({ navigation }: any) => {
           <Pressable
             key={c}
             onPress={() => navigation.navigate('Category', { category: c })}
-            className="mb-3 rounded-2xl bg-card overflow-hidden"
+            className="mb-3 overflow-hidden rounded-2xl border border-[#2A324D] bg-card"
           >
             {/* Colored left accent bar */}
             <View
               className="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl"
-              style={{ backgroundColor: CATEGORY_ACCENTS[c] ?? '#7C3AED' }}
+              style={{ backgroundColor: CATEGORY_ACCENTS[c] ?? '#3056E8' }}
             />
             <View className="px-5 py-4 flex-row items-center justify-between">
               <View>
-                <Text className="text-base font-semibold text-white">{c}</Text>
-                <Text className="mt-0.5 text-xs text-zinc-500">Open collection</Text>
+                <Text className="font-dm-semibold text-base text-white">{c}</Text>
+                <Text className="mt-0.5 font-dm text-xs text-muted">Open collection</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#52525B" />
+              <Ionicons name="chevron-forward" size={18} color="#8892B0" />
             </View>
           </Pressable>
         ))}

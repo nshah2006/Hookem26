@@ -20,15 +20,15 @@ export const NotificationsInboxScreen = () => {
 
         {today.length > 0 && (
           <>
-            <Text className="mb-2 text-xs font-semibold text-zinc-500 uppercase tracking-wide">Today</Text>
+            <Text className="mb-2 font-dm-semibold text-xs uppercase tracking-wide text-muted">Today</Text>
             {today.map((n) => (
-              <View key={n.id} className="mb-2 rounded-2xl bg-card p-4 flex-row gap-3">
+              <View key={n.id} className="mb-2 flex-row gap-3 rounded-2xl border border-[#2A324D] bg-card p-4">
                 <View className="mt-0.5">
-                  <Ionicons name="notifications-outline" size={16} color="#7C3AED" />
+                  <Ionicons name="notifications-outline" size={16} color="#3056E8" />
                 </View>
                 <View className="flex-1">
-                  <Text className="font-semibold text-white text-sm">{n.title}</Text>
-                  <Text className="mt-0.5 text-sm text-zinc-400 leading-relaxed">{n.body}</Text>
+                  <Text className="font-dm-semibold text-sm text-white">{n.title}</Text>
+                  <Text className="mt-0.5 font-dm text-sm leading-relaxed text-muted">{n.body}</Text>
                 </View>
               </View>
             ))}
@@ -37,15 +37,15 @@ export const NotificationsInboxScreen = () => {
 
         {earlier.length > 0 && (
           <>
-            <Text className="mb-2 mt-4 text-xs font-semibold text-zinc-500 uppercase tracking-wide">Earlier</Text>
+            <Text className="mb-2 mt-4 font-dm-semibold text-xs uppercase tracking-wide text-muted">Earlier</Text>
             {earlier.map((n) => (
-              <View key={n.id} className="mb-2 rounded-2xl bg-card p-4 flex-row gap-3 opacity-70">
+              <View key={n.id} className="mb-2 flex-row gap-3 rounded-2xl border border-[#2A324D] bg-card p-4 opacity-70">
                 <View className="mt-0.5">
-                  <Ionicons name="notifications-outline" size={16} color="#52525B" />
+                  <Ionicons name="notifications-outline" size={16} color="#8892B0" />
                 </View>
                 <View className="flex-1">
-                  <Text className="font-semibold text-white text-sm">{n.title}</Text>
-                  <Text className="mt-0.5 text-sm text-zinc-400 leading-relaxed">{n.body}</Text>
+                  <Text className="font-dm-semibold text-sm text-white">{n.title}</Text>
+                  <Text className="mt-0.5 font-dm text-sm leading-relaxed text-muted">{n.body}</Text>
                 </View>
               </View>
             ))}
@@ -77,16 +77,16 @@ export const SearchModalScreen = () => {
       {q.length < 2 ? (
         <>
           {/* Trending terms */}
-          <Text className="mb-3 text-xs font-semibold text-zinc-500 uppercase tracking-wide">Trending</Text>
+          <Text className="mb-3 font-dm-semibold text-xs uppercase tracking-wide text-muted">Trending</Text>
           <View className="flex-row flex-wrap gap-2 mb-6">
             {TRENDING_TERMS.map((term) => (
               <Pressable
                 key={term}
                 onPress={() => setQ(term)}
-                className="flex-row items-center gap-1.5 rounded-full bg-card px-3 py-2"
+                className="flex-row items-center gap-1.5 rounded-full border border-[#2A324D] bg-card px-3 py-2"
               >
-                <Ionicons name="trending-up-outline" size={12} color="#22D3EE" />
-                <Text className="text-xs font-medium text-zinc-300">{term}</Text>
+                <Ionicons name="trending-up-outline" size={12} color="#F4CF59" />
+                <Text className="font-dm-medium text-xs text-[#D6DCF6]">{term}</Text>
               </Pressable>
             ))}
           </View>
@@ -95,9 +95,9 @@ export const SearchModalScreen = () => {
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
           {data.map((r) => (
-            <View key={r.id} className="mb-2 rounded-2xl bg-card px-4 py-3 flex-row items-center justify-between">
-              <Text className="text-white text-sm">{r.label}</Text>
-              <Ionicons name="chevron-forward" size={14} color="#52525B" />
+            <View key={r.id} className="mb-2 flex-row items-center justify-between rounded-2xl border border-[#2A324D] bg-card px-4 py-3">
+              <Text className="font-dm text-sm text-white">{r.label}</Text>
+              <Ionicons name="chevron-forward" size={14} color="#8892B0" />
             </View>
           ))}
         </ScrollView>
@@ -119,10 +119,10 @@ export const ShareReceiptScreen = () => (
       }}
     />
     <View className="mt-4 items-center gap-1">
-      <Text className="text-center text-sm text-zinc-400">Export and flex in group chats.</Text>
+      <Text className="text-center font-dm text-sm text-muted">Export and flex in group chats.</Text>
       <View className="flex-row items-center gap-1.5">
-        <Ionicons name="share-social-outline" size={14} color="#22D3EE" />
-        <Text className="text-xs text-accent2">Save to camera roll · Share to Stories</Text>
+        <Ionicons name="share-social-outline" size={14} color="#3056E8" />
+        <Text className="font-dm text-xs text-accent2">Save to camera roll · Share to Stories</Text>
       </View>
     </View>
   </AppContainer>

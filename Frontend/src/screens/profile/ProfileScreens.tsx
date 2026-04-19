@@ -14,15 +14,15 @@ export const ProfileScreen = ({ navigation }: any) => (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
 
       {/* Identity card */}
-      <View className="rounded-2xl bg-card p-5 gap-3">
+      <View className="rounded-2xl border border-[#2A324D] bg-card p-5 gap-3">
         <View className="flex-row items-center gap-4">
           {/* Avatar circle */}
-          <View className="rounded-full bg-violet-600/20 w-16 h-16 items-center justify-center">
+          <View className="h-16 w-16 items-center justify-center rounded-full border border-[#4968F0] bg-accent/20">
             <Text className="text-3xl">{me.avatar}</Text>
           </View>
           <View className="flex-1">
-            <Text className="text-xl font-bold text-white">@{me.username}</Text>
-            <Text className="text-sm text-zinc-400 mt-0.5">{me.bio}</Text>
+            <Text className="font-dm-bold text-xl text-white">@{me.username}</Text>
+            <Text className="mt-0.5 font-dm text-sm text-muted">{me.bio}</Text>
           </View>
         </View>
 
@@ -69,51 +69,51 @@ export const EditProfileScreen = () => {
 
           {/* Username */}
           <View className="gap-1.5">
-            <Text className="text-sm font-medium text-zinc-400">Username</Text>
+            <Text className="font-dm-medium text-sm text-muted">Username</Text>
             <TextInput
               defaultValue={me.username}
               autoCapitalize="none"
               accessibilityLabel="Username"
-              className="rounded-2xl bg-card px-4 py-4 text-base text-white"
+              className="rounded-2xl border border-[#2A324D] bg-card px-4 py-4 font-dm text-base text-white"
             />
           </View>
 
           {/* Bio */}
           <View className="gap-1.5">
-            <Text className="text-sm font-medium text-zinc-400">Bio</Text>
+            <Text className="font-dm-medium text-sm text-muted">Bio</Text>
             <TextInput
               defaultValue={me.bio}
               multiline
               numberOfLines={3}
               accessibilityLabel="Bio"
-              className="rounded-2xl bg-card px-4 py-4 text-base text-white"
+              className="rounded-2xl border border-[#2A324D] bg-card px-4 py-4 font-dm text-base text-white"
               style={{ textAlignVertical: 'top', minHeight: 80 }}
             />
           </View>
 
           {/* Toggle settings */}
-          <View className="rounded-2xl bg-card overflow-hidden">
+          <View className="overflow-hidden rounded-2xl border border-[#2A324D] bg-card">
             <View className="flex-row items-center justify-between px-4 py-4">
               <View className="flex-row items-center gap-3">
-                <Ionicons name="notifications-outline" size={20} color="#A1A1AA" />
-                <Text className="text-base text-white">Push notifications</Text>
+                <Ionicons name="notifications-outline" size={20} color="#8892B0" />
+                <Text className="font-dm text-base text-white">Push notifications</Text>
               </View>
               <Switch
                 value={notificationsEnabled}
                 onValueChange={setNotificationsEnabled}
-                trackColor={{ true: '#7C3AED' }}
+                trackColor={{ true: '#3056E8' }}
               />
             </View>
-            <View className="h-px bg-zinc-800 mx-4" />
+            <View className="mx-4 h-px bg-[#2A324D]" />
             <View className="flex-row items-center justify-between px-4 py-4">
               <View className="flex-row items-center gap-3">
-                <Ionicons name="eye-outline" size={20} color="#A1A1AA" />
-                <Text className="text-base text-white">Public profile</Text>
+                <Ionicons name="eye-outline" size={20} color="#8892B0" />
+                <Text className="font-dm text-base text-white">Public profile</Text>
               </View>
               <Switch
                 value={publicProfile}
                 onValueChange={setPublicProfile}
-                trackColor={{ true: '#7C3AED' }}
+                trackColor={{ true: '#3056E8' }}
               />
             </View>
           </View>
@@ -133,7 +133,7 @@ export const BadgesScreen = () => (
       {badges.map((b) => (
         <View
           key={b.id}
-          className="mb-3 rounded-2xl p-4 flex-row items-center gap-4"
+          className="mb-3 flex-row items-center gap-4 rounded-2xl p-4"
           style={{ backgroundColor: `${b.color}20`, borderColor: `${b.color}66`, borderWidth: 1 }}
         >
           {/* Color dot accent */}
@@ -142,8 +142,8 @@ export const BadgesScreen = () => (
             style={{ backgroundColor: b.color }}
           />
           <View className="flex-1">
-            <Text className="text-base font-bold text-white">{b.name}</Text>
-            <Text className="mt-0.5 text-sm text-zinc-400">{b.description}</Text>
+            <Text className="font-dm-bold text-base text-white">{b.name}</Text>
+            <Text className="mt-0.5 font-dm text-sm text-muted">{b.description}</Text>
           </View>
         </View>
       ))}
