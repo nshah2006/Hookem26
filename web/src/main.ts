@@ -8,6 +8,7 @@ import {
   type FsAverageJson,
   type HemiMesh,
 } from "./brain";
+import { liveMarkets, renderMarkets } from "./markets";
 
 const statusEl = document.getElementById("status")!;
 const setStatus = (s: string) => (statusEl.textContent = s);
@@ -15,15 +16,26 @@ const setStatus = (s: string) => (statusEl.textContent = s);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111114);
 
-const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 2000);
+const appEl = document.getElementById("app")!;
+const canvasSize = () => ({ w: appEl.clientWidth, h: appEl.clientHeight });
+const { w: initW, h: initH } = canvasSize();
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const camera = new THREE.PerspectiveCamera(35, initW / initH, 0.1, 2000);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(devicePixelRatio);
-renderer.setSize(innerWidth, innerHeight);
-document.getElementById("app")!.appendChild(renderer.domElement);
+renderer.setSize(initW, initH);
+appEl.appendChild(renderer.domElement);
+
+// RAS convention: +X right, +Y anterior (front), +Z superior (up).
+// Put "up" on Z so auto-rotate orbits around the vertical brain axis.
+camera.up.set(0, 0, 1);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
+controls.enableRotate = false;
+controls.enableZoom = false;
+controls.enablePan = false;
 controls.autoRotate = true;
 controls.autoRotateSpeed = 1.2;
 
@@ -36,10 +48,13 @@ fill.position.set(-1, -0.5, -1);
 scene.add(fill);
 
 addEventListener("resize", () => {
-  camera.aspect = innerWidth / innerHeight;
+  const { w, h } = canvasSize();
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(w, h);
 });
+
+renderMarkets(document.getElementById("market-list")!, liveMarkets);
 
 async function main() {
   setStatus("fetching fsaverage5.json…");
@@ -61,7 +76,9 @@ async function main() {
   const size = bbox.getSize(new THREE.Vector3());
   group.position.sub(center);
   const radius = size.length() * 0.5;
-  camera.position.set(0, 0, radius * 2.6);
+  // Anterior view: camera sits on +Y axis, frontal lobe faces us.
+  camera.position.set(0, radius * 2.6, 0);
+  camera.lookAt(0, 0, 0);
   controls.target.set(0, 0, 0);
   controls.update();
 
