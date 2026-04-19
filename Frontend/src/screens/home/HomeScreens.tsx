@@ -17,8 +17,10 @@ import {
   TribeScores, TribeSplitBar, YellowAccentBar,
 } from '@/components/ui/primitives';
 import { api } from '@/services/api/mockApi';
+import { fetchShorts, YTShort } from '@/services/api/youtube';
+import { ShortsPlayer } from '@/screens/shorts/ShortsPlayer';
 import { useAppStore } from '@/store/useAppStore';
-import { Market } from '@/types/models';
+import { Market, MarketCategory } from '@/types/models';
 import { t } from '@/theme/tokens';
 
 const { height: SCREEN_H, width: SCREEN_W } = Dimensions.get('window');
@@ -39,6 +41,23 @@ const TRIBE_ACCENT: Record<string, string> = {
   CHAOS:     '#FF8C00',
 };
 
+const MARKET_TO_YT_CAT: Partial<Record<MarketCategory, string>> = {
+  'Creators': '24',
+  'TikTok / Reels': '24',
+  'Music': '10',
+  'Meme Coins': '25',
+  'Internet Drama': '25',
+  'Viral Posts': '23',
+  'Streamer / YouTube': '20',
+  'Celebrity / Influencer': '24',
+  'AI Slop / Tech Hype': '28',
+  'Discord / Reddit Lore': '20',
+  'Sports Culture': '17',
+  'Degenerate Forecasts': '23',
+};
+
+const ytCategoryFor = (m: Market): string => MARKET_TO_YT_CAT[m.category] ?? '24';
+
 const ReelActionButton = ({ icon, label, color = '#fff' }: { icon: keyof typeof Ionicons.glyphMap; label?: string; color?: string }) => (
   <View style={{ alignItems: 'center', gap: 4, marginBottom: 20 }}>
     <View style={{
@@ -53,11 +72,12 @@ const ReelActionButton = ({ icon, label, color = '#fff' }: { icon: keyof typeof 
   </View>
 );
 
-const ReelCard = ({ market, onBet, onPress, active }: {
+const ReelCard = ({ market, onBet, onPress, active, short }: {
   market: Market;
   onBet: (side: 'YES' | 'NO') => void;
   onPress: () => void;
   active: boolean;
+  short?: YTShort;
 }) => {
   const category = (market.category ?? 'FINTOK').toUpperCase().replace(/\s/g, '');
   const gradColors = TRIBE_COLORS[category] ?? TRIBE_COLORS.FINTOK;
@@ -72,19 +92,39 @@ const ReelCard = ({ market, onBet, onPress, active }: {
   const [bookmarked, setBookmarked] = useState(false);
 
   return (
-    <Animated.View style={[animStyle, { height: REEL_H, width: SCREEN_W, overflow: 'hidden' }]}>
-      {/* Background gradient */}
+    <Animated.View style={[animStyle, { height: REEL_H, width: SCREEN_W, overflow: 'hidden', backgroundColor: '#000' }]}>
+      {/* Background gradient (fallback) */}
       <LinearGradient
         colors={gradColors as [string, string, string]}
         start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
         style={{ position: 'absolute', inset: 0 }}
       />
 
+      {/* YouTube Short background */}
+      {short && (
+        active ? (
+          <View style={{ position: 'absolute', inset: 0 }} pointerEvents="none">
+            <ShortsPlayer videoId={short.id} active width={SCREEN_W} height={REEL_H} />
+          </View>
+        ) : (
+          <Image
+            source={{ uri: short.thumbnail }}
+            style={{ position: 'absolute', inset: 0, width: SCREEN_W, height: REEL_H }}
+            resizeMode="cover"
+          />
+        )
+      )}
+
+      {/* Dim overlay for legibility */}
+      {short && (
+        <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.25)' }} pointerEvents="none" />
+      )}
+
       {/* Glow blob */}
       <View style={{
         position: 'absolute', top: REEL_H * 0.15, right: -60,
         width: 280, height: 280, borderRadius: 140,
-        backgroundColor: accentColor, opacity: 0.07,
+        backgroundColor: accentColor, opacity: short ? 0 : 0.07,
       }} />
 
       {/* Top badge row */}
@@ -169,6 +209,39 @@ export const HomeFeedScreen = ({ navigation }: any) => {
   const [activeIdx, setActiveIdx] = useState(0);
   const [showBanner, setShowBanner] = useState(true);
 
+  const uniqueCats = useMemo(
+    () => Array.from(new Set(data.map(ytCategoryFor))),
+    [data],
+  );
+
+  const { data: shortsPool = {} } = useQuery({
+    queryKey: ['shortsPool', uniqueCats.sort().join(',')],
+    queryFn: async () => {
+      const entries = await Promise.all(
+        uniqueCats.map(async (cat) => {
+          try {
+            const { items } = await fetchShorts(cat, { maxResults: 15 });
+            return [cat, items] as const;
+          } catch {
+            return [cat, [] as YTShort[]] as const;
+          }
+        }),
+      );
+      return Object.fromEntries(entries) as Record<string, YTShort[]>;
+    },
+    enabled: uniqueCats.length > 0,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const shortFor = useCallback(
+    (m: Market, idx: number): YTShort | undefined => {
+      const pool = shortsPool[ytCategoryFor(m)];
+      if (!pool?.length) return undefined;
+      return pool[idx % pool.length];
+    },
+    [shortsPool],
+  );
+
   useEffect(() => {
     const id = setInterval(() => setTick((v) => v + 1), 5000);
     return () => clearInterval(id);
@@ -210,17 +283,30 @@ export const HomeFeedScreen = ({ navigation }: any) => {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Logo size={26} />
         </View>
-        <Pressable
-          onPress={() => navigation.navigate('NotificationsInbox')}
-          style={{
-            width: 38, height: 38, borderRadius: 19,
-            backgroundColor: 'rgba(255,255,255,0.08)',
-            borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
-            alignItems: 'center', justifyContent: 'center',
-          }}
-        >
-          <Ionicons name="notifications-outline" size={18} color="rgba(255,255,255,0.7)" />
-        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Pressable
+            onPress={() => navigation.navigate('Shorts')}
+            style={{
+              width: 38, height: 38, borderRadius: 19,
+              backgroundColor: 'rgba(255,255,255,0.08)',
+              borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
+              alignItems: 'center', justifyContent: 'center',
+            }}
+          >
+            <Ionicons name="play" size={16} color={t.colors.accent2} />
+          </Pressable>
+          <Pressable
+            onPress={() => navigation.navigate('NotificationsInbox')}
+            style={{
+              width: 38, height: 38, borderRadius: 19,
+              backgroundColor: 'rgba(255,255,255,0.08)',
+              borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
+              alignItems: 'center', justifyContent: 'center',
+            }}
+          >
+            <Ionicons name="notifications-outline" size={18} color="rgba(255,255,255,0.7)" />
+          </Pressable>
+        </View>
       </View>
 
       {/* Resolved banner */}
@@ -256,6 +342,7 @@ export const HomeFeedScreen = ({ navigation }: any) => {
         renderItem={({ item, index }) => (
           <ReelCard
             market={item}
+            short={shortFor(item, index)}
             active={activeIdx === index}
             onPress={() => navigation.navigate('MarketDetail', { marketId: item.id })}
             onBet={() => { Haptics.selectionAsync(); openQuickBet(item.id); }}

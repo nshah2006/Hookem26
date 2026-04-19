@@ -13,6 +13,7 @@ import { HomeFeedScreen, MarketDetailScreen, QuickBetBottomSheet } from '@/scree
 import { BestCallsScreen, LeaderboardScreen } from '@/screens/leaderboard/LeaderboardScreens';
 import { PortfolioScreen, PositionDetailScreen } from '@/screens/portfolio/PortfolioScreens';
 import { BadgesScreen, EditProfileScreen, ProfileScreen } from '@/screens/profile/ProfileScreens';
+import { ShortsScreen } from '@/screens/shorts/ShortsScreen';
 import { NotificationsInboxScreen, SearchModalScreen, ShareReceiptScreen } from '@/screens/shared/SharedScreens';
 import { t } from '@/theme/tokens';
 
@@ -53,6 +54,7 @@ const HomeStack = makeTabStack('Home', HomeFeedScreen, [
   ['MarketDetail', MarketDetailScreen],
   ['NotificationsInbox', NotificationsInboxScreen],
   ['ShareReceipt', ShareReceiptScreen],
+  ['Shorts', ShortsScreen],
 ]);
 const TribeStack = makeTabStack('Leaderboard', LeaderboardScreen, [['BestCalls', BestCallsScreen]]);
 const BetsStack = makeTabStack('Portfolio', PortfolioScreen, [
