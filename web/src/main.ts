@@ -7,7 +7,7 @@ import {
   type FsAverageJson,
   type HemiMesh,
 } from "./brain";
-import { liveMarkets, renderMarkets } from "./markets";
+import { liveMarkets, renderMarkets, renderHotMarkets } from "./markets";
 import { liveActivity, renderActivity } from "./activity";
 import { marketHistories, renderCharts } from "./charts";
 
@@ -55,6 +55,7 @@ scene.add(fill);
 renderMarkets(document.getElementById("market-list")!, liveMarkets);
 renderActivity(document.getElementById("activity-list")!, liveActivity);
 renderCharts(document.getElementById("chart-list")!, marketHistories);
+renderHotMarkets(document.getElementById("hot-markets")!, liveMarkets);
 
 async function main() {
   const res = await fetch("/fsaverage5.json");
