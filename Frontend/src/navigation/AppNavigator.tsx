@@ -4,7 +4,7 @@ import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAppStore } from '@/store/useAppStore';
-import { AuthScreen, InterestSelectionScreen, NotificationsOptInScreen, OnboardingCarouselScreen, SplashScreen, WalletSetupSuccessScreen, WelcomeScreen } from '@/screens/auth/AuthScreens';
+import { AuthScreen, InterestSelectionScreen, NotificationsOptInScreen, OnboardingCarouselScreen, SplashScreen, TribeOnboardingScreen, WalletSetupSuccessScreen, WelcomeScreen } from '@/screens/auth/AuthScreens';
 import { CategoryScreen, ExploreScreen } from '@/screens/explore/ExploreScreens';
 import { HomeFeedScreen, MarketDetailScreen, QuickBetBottomSheet } from '@/screens/home/HomeScreens';
 import { BestCallsScreen, LeaderboardScreen } from '@/screens/leaderboard/LeaderboardScreens';
@@ -85,6 +85,7 @@ const AuthStack = () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen name="Splash" component={SplashScreen} />
     <Stack.Screen name="Welcome" component={WelcomeScreen} />
+    <Stack.Screen name="TribeOnboarding" component={TribeOnboardingScreen} />
     <Stack.Screen name="Auth" component={AuthScreen} />
     <Stack.Screen name="OnboardingCarousel" component={OnboardingCarouselScreen} />
     <Stack.Screen name="InterestSelection" component={InterestSelectionScreen} />

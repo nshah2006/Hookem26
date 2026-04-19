@@ -14,6 +14,7 @@ export type MarketCategory =
 
 export type MarketStatus = 'moving' | 'ending soon' | 'chaos' | 'hot';
 export type Side = 'YES' | 'NO';
+export type TribeId = 'FinTok' | 'BeautyTok' | 'ChaosContent' | 'SportsTok';
 
 export interface UserStats { accuracy: number; totalProfit: number; winRate: number; streak: number }
 export interface User { id: string; username: string; bio: string; avatar: string; favoriteCategories: MarketCategory[]; stats: UserStats }
